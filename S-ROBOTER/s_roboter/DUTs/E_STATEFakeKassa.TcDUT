@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.3">
+  <DUT Name="E_STATEFakeKassa" Id="{bbf49542-9797-4bea-b71d-5f5fcbc24785}">
+    <Declaration><![CDATA[TYPE E_STATEFakeKassa :
+(
+	eReceiveData := 0,
+	eProcessData,
+	eIdle,
+	eQueueCredit,
+	eSendData
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

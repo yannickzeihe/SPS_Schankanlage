@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.3">
+  <Task Name="FakeKassa" Id="{ed9d845a-b267-48ec-8eba-289c7f574894}">
+    <!--CycleTime in micro seconds.-->
+    <CycleTime>250000</CycleTime>
+    <Priority>3</Priority>
+    <PouCall>
+      <Name>FakeKassa_MAIN</Name>
+    </PouCall>
+    <TaskFBGuid>{8e8c1d63-9a01-4d69-809c-a1db3299ce58}</TaskFBGuid>
+    <Fb_init>{0a311215-d36c-48c1-9af9-648c50c0cb86}</Fb_init>
+    <Fb_exit>{5b5a0992-a543-4647-a055-0766af4cdc89}</Fb_exit>
+    <CycleUpdate>{5209c2a6-939f-4290-9ea9-adc66ac903ef}</CycleUpdate>
+    <PostCycleUpdate>{cd784386-35e8-4033-9034-6e9a3fdd64b2}</PostCycleUpdate>
+  </Task>
+</TcPlcObject>

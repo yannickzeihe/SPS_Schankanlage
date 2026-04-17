@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.6">
+  <DUT Name="E_STATESchankanlage" Id="{a2b34ede-2b6b-44fd-9493-eabd603408e0}">
+    <Declaration><![CDATA[TYPE E_STATESchankanlage :
+(
+	eS00_Init := 0,
+	eS10_Ready,
+	eCHECK_Glas,
+	eS20_GlasHolen,
+	eS30_ZapfhahnAnfahren,
+	eSTART_Zapfvorgang,
+	eT_Zapfvorgang,
+	eCHECK_Entnahme,
+	eS40_EntnahmeAnfahren,
+	eS50_Error,
+	eMESSAGE_RESET,
+	eDISPLAY,
+	eS70_Hold,
+	eZapfvorgang_DEMO,
+	eFakeGlasHolen,
+	eFakeZapfhanAnfaren,
+	eFakeEntnahme
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

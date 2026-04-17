@@ -1,0 +1,257 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.6">
+  <POU Name="GUI_MAIN" Id="{f6da5821-b4f4-40e3-b50c-ded37d30fb47}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM GUI_MAIN
+VAR
+	i : INT;
+	fbTP: INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[P_TextModeWrite();
+
+fbGetLocalSystemTime(
+	sNetID:= , 
+	bEnable:= TRUE, 
+	dwCycle:= 1, 
+	dwOpt:= , 
+	tTimeout:= , 
+	bValid=> , 
+	systemTime=> , 
+	tzID=> );
+	
+Gvl.sDateTime := left (SYSTEMTIME_TO_STRING(GVL.fbGetLocalSystemTime.systemTime),19);
+
+//Timere Inputs
+fbTimer(IN := bStart,
+		PT := tTimeSoll,
+		Q => bEnde,
+		ET => tTimeIst);
+tDifference := tTimeSoll - tTimeIst;
+
+bRefresh := NOT bRefresh;
+
+nOrderSUM := 0;
+
+FOR i := 0 TO 12 BY 1 DO
+	nOrderSUM := nOrderSUM + Order[i];
+END_FOR
+
+IF bOrderDELETE THEN
+	FOR i := 0 TO 12 BY 1 DO
+		Order[i] := 0;
+	END_FOR
+	bOrderDELETE := FALSE;
+END_IF
+
+IF bOrderGO THEN
+	// Bestellung und genug Platz auf der Entnahme
+	IF nEntnahmePlatz > nOrderSum THEN
+		nOrderSize := nOrderSUM;
+		nOrderCounter := 0;
+		
+		FOR i := 0 TO 12 BY 1 DO
+			OrderTransfer[i] := Order[i];
+		END_FOR
+		
+		// Fass Füllstand 
+		IF NOT bDemo THEN
+			BierFassLiter := BierFassLiter - Order[0]*0.5;
+			BierFassLiter := BierFassLiter - Order[1]*0.3;
+			WeizenFassLiter := WeizenFassLiter - Order[2]*0.5;
+			
+			sBierFassLiter := LREAL_TO_FMTSTR(BierFassLiter, 2, TRUE);
+			sWeizenFassLiter := LREAL_TO_FMTSTR(WeizenFassLiter, 2, TRUE);
+		END_IF
+
+		
+		//rBestellteBier := OrderTransfer[0]*0.5 + OrderTransfer[1]*0.3;
+		//rBestellteWeizen := OrderTransfer[2]*0.5;
+
+		bCreditsGO := TRUE;
+		bOrderDELETE := TRUE;
+		bOrderGO := FALSE;
+	END_IF
+	
+	FOR i := 0 TO 12 BY 1 DO
+		OrderTransfer[i] := Order[i];
+	END_FOR
+	
+	bCreditsGO := TRUE;
+	bOrderDELETE := TRUE;
+	bOrderGO := FALSE;
+END_IF
+
+// Reinigung Startet mit durchlauf = 0 
+IF bReinigungStart and durchlauf = 0 THEN
+	
+	durchlauf := durchlauf +1;
+	OrderTransfer[0] := nReinigungsGetrank;		// Bier	
+	//OrderTransfer[2] := nReinigungsGetrank; 	// Weizen
+	OrderTransfer[3] := nReinigungsGetrank;		// Cola
+	OrderTransfer[7] := nReinigungsGetrank;		// Fanta
+	OrderTransfer[9] := nReinigungsGetrank;		// Sprite
+
+	bCreditsGO := TRUE;				// ZUM Credits löschen deaktivieren
+ 	bOrderDELETE := TRUE;	
+	durchlauffinished := TRUE;
+
+ELSE // Wenn durchlauf NOT 0
+	// je nach anzahl leitungen durchlauf < anz. Leitungen
+	IF durchlauf < 4 AND durchlauf > 0 AND durchlauffinished AND NOT bReinigungStart THEN   // Start neuer Durchlauf
+		bReinigungStart := TRUE;
+		bCreditsGO := TRUE;
+		durchlauf := durchlauf+1;
+		durchlauffinished := FALSE;
+	END_IF
+	
+END_IF
+
+// Starte Timer --> über HMI
+IF bStartTimer AND durchlauffinished AND not bCreditsGo THEN
+	bStartTimer := FALSE;
+	bStart := TRUE;
+END_IF
+
+// Zeit in String
+IF bStart THEN
+	sDifference := TIME_TO_STRING(tDifference);
+	sDifference := Delete(sdifference,3,0);
+	sDifference := DELETE(sDifference,5,len(sDifference)-5);
+END_IF
+
+// Timer abgelaufen und Zielwert Demo
+IF bEnde AND tTimeSoll = tTimeSoll_Demo THEN 
+	goDemoModus := TRUE;
+	bStart := FALSE;
+ELSIF bEnde THEN // Timer abgelaufen und Zielwert Reinigung
+	durchlauf := 0;
+	bReinigungStart := TRUE;
+	bStart := FALSE;
+END_IF
+
+IF bEntnahmeGUI THEN
+ 	Entnahme[nEntnahmeHold] := nGlasSchankanlageHold;
+	bEntnahmeGUI := FALSE;
+END_IF
+
+IF nOrderCounter = nOrderSize THEN
+	bOrderLock := FALSE;
+	nOrderSize := 0;
+	nOrderCounter := 0;
+END_IF
+
+
+
+
+
+
+	
+	]]></ST>
+    </Implementation>
+    <LineIds Name="GUI_MAIN">
+      <LineId Id="481" Count="11" />
+      <LineId Id="478" Count="0" />
+      <LineId Id="493" Count="2" />
+      <LineId Id="503" Count="2" />
+      <LineId Id="472" Count="0" />
+      <LineId Id="498" Count="0" />
+      <LineId Id="227" Count="0" />
+      <LineId Id="159" Count="0" />
+      <LineId Id="5" Count="0" />
+      <LineId Id="89" Count="0" />
+      <LineId Id="88" Count="0" />
+      <LineId Id="91" Count="1" />
+      <LineId Id="11" Count="0" />
+      <LineId Id="10" Count="0" />
+      <LineId Id="39" Count="0" />
+      <LineId Id="77" Count="1" />
+      <LineId Id="15" Count="0" />
+      <LineId Id="14" Count="0" />
+      <LineId Id="57" Count="0" />
+      <LineId Id="56" Count="0" />
+      <LineId Id="58" Count="0" />
+      <LineId Id="411" Count="0" />
+      <LineId Id="423" Count="2" />
+      <LineId Id="417" Count="2" />
+      <LineId Id="564" Count="0" />
+      <LineId Id="577" Count="0" />
+      <LineId Id="572" Count="1" />
+      <LineId Id="575" Count="1" />
+      <LineId Id="578" Count="2" />
+      <LineId Id="574" Count="0" />
+      <LineId Id="571" Count="0" />
+      <LineId Id="570" Count="0" />
+      <LineId Id="567" Count="1" />
+      <LineId Id="420" Count="2" />
+      <LineId Id="416" Count="0" />
+      <LineId Id="414" Count="0" />
+      <LineId Id="412" Count="0" />
+      <LineId Id="201" Count="0" />
+      <LineId Id="63" Count="0" />
+      <LineId Id="61" Count="0" />
+      <LineId Id="234" Count="0" />
+      <LineId Id="190" Count="0" />
+      <LineId Id="233" Count="0" />
+      <LineId Id="94" Count="0" />
+      <LineId Id="59" Count="0" />
+      <LineId Id="452" Count="0" />
+      <LineId Id="300" Count="1" />
+      <LineId Id="303" Count="0" />
+      <LineId Id="315" Count="1" />
+      <LineId Id="318" Count="0" />
+      <LineId Id="317" Count="0" />
+      <LineId Id="336" Count="0" />
+      <LineId Id="335" Count="0" />
+      <LineId Id="307" Count="2" />
+      <LineId Id="392" Count="0" />
+      <LineId Id="326" Count="0" />
+      <LineId Id="325" Count="0" />
+      <LineId Id="451" Count="0" />
+      <LineId Id="327" Count="1" />
+      <LineId Id="587" Count="0" />
+      <LineId Id="332" Count="0" />
+      <LineId Id="334" Count="0" />
+      <LineId Id="329" Count="0" />
+      <LineId Id="310" Count="0" />
+      <LineId Id="299" Count="0" />
+      <LineId Id="506" Count="0" />
+      <LineId Id="395" Count="0" />
+      <LineId Id="394" Count="0" />
+      <LineId Id="398" Count="0" />
+      <LineId Id="396" Count="1" />
+      <LineId Id="507" Count="0" />
+      <LineId Id="393" Count="0" />
+      <LineId Id="369" Count="0" />
+      <LineId Id="431" Count="0" />
+      <LineId Id="433" Count="0" />
+      <LineId Id="367" Count="1" />
+      <LineId Id="364" Count="0" />
+      <LineId Id="362" Count="0" />
+      <LineId Id="343" Count="0" />
+      <LineId Id="440" Count="0" />
+      <LineId Id="438" Count="1" />
+      <LineId Id="378" Count="0" />
+      <LineId Id="380" Count="0" />
+      <LineId Id="350" Count="1" />
+      <LineId Id="115" Count="0" />
+      <LineId Id="114" Count="0" />
+      <LineId Id="128" Count="0" />
+      <LineId Id="132" Count="0" />
+      <LineId Id="129" Count="0" />
+      <LineId Id="203" Count="0" />
+      <LineId Id="202" Count="0" />
+      <LineId Id="204" Count="0" />
+      <LineId Id="206" Count="1" />
+      <LineId Id="205" Count="0" />
+      <LineId Id="556" Count="0" />
+      <LineId Id="558" Count="0" />
+      <LineId Id="549" Count="0" />
+      <LineId Id="518" Count="0" />
+      <LineId Id="275" Count="0" />
+      <LineId Id="288" Count="0" />
+      <LineId Id="290" Count="0" />
+      <LineId Id="289" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

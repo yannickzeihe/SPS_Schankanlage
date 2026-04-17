@@ -1,0 +1,1111 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.6">
+  <POU Name="MAIN" Id="{8655575c-e685-4410-af08-63e6daa6413e}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+	// ON/OFF + Safety
+	bRoboterMove AT %I* : BOOL := FALSE;
+	bONSwitch AT %I* : BOOL := FALSE;
+	bSAFE AT %I* : BOOL;
+	
+	bSAFE_WT AT %I* : BOOL;
+	
+	bSafe_Oben AT %I* :BOOL;
+	bLock_Oben AT %Q* : BOOL;
+	
+	bSafe_Unten AT %I* : BOOL;
+	bLock_Unten AT %Q* : BOOL;
+	
+	bSafe_Zufuhr AT %I* : BOOL;
+	bLock_Zufuhr AT %Q* : BOOL;	
+	
+	// Panel Buttons
+	bButtonGreen AT %I* : BOOL;
+	bButtonRed AT %I* : BOOL;
+	bButton01 AT %I* : BOOL;
+	bReset AT %Q* : BOOL := bButtonGreen;
+	// bButton02 -> GVL
+	
+	delay : TON;
+		
+	// Ampel
+	bLampeRed AT %Q* : BOOL ;
+	bLampeYellow AT %Q*  : BOOL;
+	bLampeGreen AT %Q* : BOOL;
+	
+	// DEMO
+	
+	nProzentSchankanklageDEMO : INT := 0;
+	tTimerDEMO : TON;
+	
+	// STATE MACHINE
+	eState : E_STATESchankanlage;
+	bINIT_Reset : BOOL := FALSE;
+	
+	// Schankanlage – UDP Address/Port
+	sIPAddressSchankanlage : T_IPv4Addr := '192.168.26.80';
+	nPortSchankanlage : UDINT := 28004;
+
+	// Roboter – TCP Address/Port
+	sIPAddressRoboter : T_IPv4Addr := '192.168.26.43';
+	nPortRoboter : UDINT := 28003;
+
+	// Schankanlage – Kommunikationsdaten (UDP)
+	sDataSchankanlageReceive : STRING;
+	sDataSchankanlageSend : STRING;
+
+	// Roboter – Kommunikationsdaten (TCP)
+	sDataRoboterReceive : STRING;
+	sDataRoboterSend : STRING;
+	
+	// Array Glas --> Zapfhahn
+	i : INT;
+	j : INT;
+	Zapfhahn : ARRAY[1..99, 1..99] OF INT := [99(0), 99(0)];
+	
+	// Display Data
+	sStatusMessage : STRING;
+	sDisplay : STRING;
+	nNextState : INT;
+	ptTrigger : POINTER TO BOOL;
+	
+	// Data Schankanlage
+	sMessageTypeSchankanlage : STRING;
+	bToggleSchankanlage : BOOL;
+	nGetraenkTasteSchankanlage : INT;
+	nGetraenkSpalteSchankanlage : INT;
+	nGlasSchankanlage : INT;
+	nProzentSchankanlage : INT;
+	
+	// Data Roboter
+	sMessageTypeRoboter : STRING;
+	bToggleRoboter : BOOL;
+	nStatusRoboter : INT;
+	nZapfhahnRoboter : INT;
+	nGlasRoboter : INT;
+	nEntnahmeRoboter : INT;
+	nProzentRoboter : INT;
+	
+	// Zapfvorgang
+	bBreaker : BOOL := FALSE;
+	nTargetProzent : INT;
+	
+	// Abstellplaetze
+	bEntnahmeOben : BOOL := TRUE;
+	bEntnahmeUnten : BOOL := TRUE;
+	
+	// Function Blocks
+	fbUdpSchankanlageDataProcessing : FB_UDP_SchankanlageDataProcessing;
+	fbRoboterDataProcessing : FB_RoboterDataProcessing;
+	fbUdpReceiveSchankanlage : FB_UDP_Receive;
+	fbTcpConnectRoboter : FB_TCP_Connect;
+	fbTcpReceiveRoboter : FB_TCP_Receive;
+	fbUdpSendSchankanlage : FB_UDP_Send;
+	fbTcpSendRoboter : FB_TCP_Send;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+// ============================================================
+// ABSCHNITT 1: KOMMUNIKATION EMPFANGEN
+//   Schankanlage (UDP 28004) und Roboter (TCP 28003)
+// ============================================================
+
+// UDP receive Schankanlage
+fbUdpReceiveSchankanlage(sIPAddress := sIPAddressSchankanlage,
+						 nPort :=  nPortSchankanlage,
+						 sOutput => sDataSchankanlageReceive,
+						 hSocket => hSocketSchankanlage);
+
+// TCP receive Roboter (IRB-120)
+fbTcpConnectRoboter(
+	sIPAddress:= sIPAddressRoboter, 
+	nPort:= nPortRoboter, 
+	bExecute:= (hSocketRoboter.handle = 0), 
+	hSocket=> hSocketRoboter, 
+	bBusy=> );
+	
+fbTcpReceiveRoboter(hSocket:= hSocketRoboter, sOutput=> sDataRoboterReceive);
+
+// ============================================================
+// ABSCHNITT 2: EINGANGSSIGNALE VERARBEITEN
+//   Rohdaten aus Strings in Variablen zerlegen (Parsing)
+// ============================================================
+
+// Schankanlage-Nachricht parsen → sMessageType, bToggle, nGlas, nProzent ...
+fbUdpSchankanlageDataProcessing(sInput := sDataSchankanlageReceive,
+								sMessageType => sMessageTypeSchankanlage,
+								bToggle => bToggleSchankanlage,
+								nGetraenkTaste => nGetraenkTasteSchankanlage,
+								nGetraenkSpalte => nGetraenkSpalteSchankanlage,
+								nGlas => nGlasSchankanlage,
+								nProzent => nProzentSchankanlage);
+
+// Roboter-Nachricht parsen → nStatusRoboter, nGlasRoboter, nProzentRoboter ...
+fbRoboterDataProcessing(sInput := sDataRoboterReceive,
+						   sMessageType => sMessageTypeRoboter,
+						   bToggle => bToggleRoboter,
+						   nStatus => nStatusRoboter,
+						   nZapfhahn => nZapfhahnRoboter,
+						   nGlas => nGlasRoboter,
+						   nEntnahme => nEntnahmeRoboter,
+						   nProzent => nProzentRoboter);
+						   
+// ============================================================
+// ABSCHNITT 3: VERRIEGELUNG (Klappensteuerung)
+//   TP-Impulse für Oben/Unten/Zufuhr (Länge: tPulseLength = 500ms)
+// ============================================================
+
+// Verriegelung der Klappen
+fbPulseO(IN := bPulseStartO,
+		PT := tPulseLength,
+		Q => bLock_Oben);
+		
+fbPulseU(IN := bPulseStartU,
+		PT := tPulseLength,
+		Q => bLock_Unten);
+		
+fbPulseZ(IN := bPulseStartZ,
+		PT := tPulseLength,
+		Q => bLock_Zufuhr);
+		
+// ============================================================
+// ABSCHNITT 4: BEDIENPANEL & SICHERHEIT
+//   Reihenfolge: Start → Stop → Button01 → Button02 →
+//                Demo-Modus → Reinigung → Safety-Overrides
+// ============================================================
+
+// START-Knopf (Grün): Anlage starten wenn SAFE aktiv
+IF bButtonGreen THEN
+	IF bSAFE THEN
+		bONSwitch := TRUE;
+		bLampeGreen :=TRUE;
+		bLampeRed := FALSE;
+		eState := nNextState;
+	ELSE  
+		sDisplay := 'Start ist Sicherheitstechnisch nicht möglich!';
+		bButtonConfirmMessage := FALSE;
+		ptTrigger := ADR(bButtonConfirmMessage);
+		eState := eDISPLAY;
+	END_IF
+END_IF
+
+// STOP-Knopf (Rot): Anlage stoppen
+IF bButtonRed THEN
+	bLampeRed := TRUE;
+	bLampeYellow :=TRUE;
+	bLampeGreen :=FALSE;
+	bONSwitch := FALSE;
+END_IF
+
+// Button01: Fehler quittieren ODER Demo-Modus starten/stoppen (3s gedrückt halten)
+IF bButton01 THEN
+	IF NOT goDemoModus AND NOT bReinigung THEN
+	tTimeSoll := tTimeSoll_Demo;
+	bStart := TRUE;
+	END_IF 
+	bReset := TRUE;		//Quittieren pos. Flanke
+ELSE
+	IF NOT bReinigung THEN
+		bStart := FALSE;	
+	END_IF
+	bReset := FALSE;	//Quittieren neg. Flanke			
+END_IF
+
+// Button02 (in GVL): Reinigungsmodus aktivieren
+IF bButton02 AND bSafe AND bONSwitch THEN
+	bReinigung := TRUE;
+END_IF
+
+// Demo-Modus ein- oder ausschalten (nur wenn Ready oder Init)
+
+IF goDemoModus AND (eState = eS10_Ready OR eState = eS00_Init) THEN
+	goDemoModus := FALSE;
+	
+	IF bDemo = TRUE THEN	// Verlasse Demo Modus
+		sDisplay := 'Achtung! Demo-Modus wurde verlassen!';
+		bButtonConfirmMessage := FALSE;
+		ptTrigger := ADR(bButtonConfirmMessage);
+		eState := eDISPLAY;
+		bDemo:=FALSE;
+	ELSE					// Starte DemoModus
+		sDisplay := 'Achtung! Demo-Modus wurde gestartet!';
+		bButtonConfirmMessage := FALSE;
+		ptTrigger := ADR(bButtonConfirmMessage);
+		eState := eDISPLAY;
+		bDemo:= TRUE;
+	END_IF
+END_IF
+
+// Reinigung: nächsten Durchlauf anstoßen
+IF bReinigung AND bReinigungStart  AND durchlauf > 0 THEN   //AND ordertransfer[0] ..für bier
+	eState := eS10_Ready;
+	bReinigungStart := FALSE;
+	durchlauffinished := FALSE;
+	bReinigungStart := FALSE;
+END_IF
+
+// Reinigungsmodus Verlassen
+IF bExitReinigung THEN
+	sDisplay := 'Achtung! Wenn Ihr Reinigungsfortschritt wird nicht gespreichert! Wollen Sie wirklich verlassen?';
+	nNextState := eS00_Init;
+	bButtonConfirmMessage := FALSE;
+	ptTrigger := ADR(bButtonConfirmMessage);		
+	eState := eDISPLAY;
+END_IF
+	
+// Safety-Override: SAFE weggefallen → sofort in Fehlerzustand
+IF NOT bSAFE THEN
+	bONSwitch := FALSE;
+	//bReinigung := FALSE;
+	eState := eS50_Error;
+END_IF
+
+// Safety-Override: SAFE aktiv aber Anlage nicht gestartet → Hold
+IF bSAFE AND NOT bONSwitch THEN
+	//bReinigung := FALSE;
+	eState := eS70_Hold;
+END_IF
+
+// ============================================================
+// ABSCHNITT 5: ZUSTANDSMASCHINE
+//   eS00_Init → eS10_Ready → eCHECK_Glas → eS20_GlasHolen
+//   → eS30_ZapfhahnAnfahren → eSTART_Zapfvorgang → eT_Zapfvorgang
+//   → eCHECK_Entnahme → eS40_EntnahmeAnfahren → eMESSAGE_RESET → eS10_Ready
+//   Sonderfälle: eS50_Error, eS70_Hold, eDISPLAY, eZapfvorgang_DEMO
+//   Reinigung:   eFakeGlasHolen → eFakeZapfhanAnfaren → eFakeEntnahme
+// ============================================================
+CASE eState OF
+	// INIT
+	eS00_Init :	
+		nNextState := eState;
+		bOrderLock := FALSE;
+		bEntnahmeGUIReset := TRUE;
+		// Lichtsignale
+		bLampeRed := FALSE;
+		bLampeYellow := TRUE;
+		bLampeGreen := FALSE;
+		// Kommunikation Roboter & Schankanlage
+		sDataSchankanlageSend := 'S00';
+		sDataRoboterSend := 'R000';
+		bPulseStartO := FALSE;
+		bPulseStartU := FALSE;
+		
+		// Anlage Safe & Gestartet 
+		IF bONSwitch AND bSAFE  AND bToggleRoboter AND nStatusRoboter = 0 THEN
+			eState := eMESSAGE_RESET;
+			bINIT_Reset := TRUE;
+		END_IF		
+	
+	// READY
+	eS10_Ready :
+		nNextState := eState;
+		bEntnahmeGUIReset := TRUE;
+		// Lichtsignale
+		bLampeRed := FALSE;
+		bLampeYellow := TRUE;
+		bLampeGreen := FALSE;
+		// Kommunikation Roboter & Schankanlage
+		sDataSchankanlageSend := 'S10';
+		sDataRoboterSend := 'S10';
+		
+		// Entriegeln der Entnahmen
+		IF nOrderSize = nOrderCounter THEN
+			IF bSafe_Oben THEN
+				bPulseStartO := TRUE;
+			END_IF
+			
+			IF bSafe_Unten THEN
+				bPulseStartU := TRUE;
+			END_IF
+			
+			IF bSafe_Zufuhr THEN
+				bPulseStartZ := TRUE;
+			END_IF
+		END_IF
+		
+		// Plätze auf Entnahme Suchen
+		nEntnahmePlatz :=0;
+		FOR i := 0 TO 7 BY 1 DO
+			IF Entnahme[i] = 0 THEN
+				nEntnahmePlatz := nEntnahmePlatz+1;
+			END_IF
+		END_FOR
+
+		IF (bToggleSchankanlage AND  sMessageTypeSchankanlage = 't' AND nEntnahmeplatz > (nOrderSize-nOrderCounter)) THEN 
+			nGetraenkTasteSchankanlageHold := nGetraenkTasteSchankanlage;
+			nGetraenkSpalteSchankanlageHold := nGetraenkSpalteSchankanlage;
+			nGlasSchankanlageHold := nGlasSchankanlage;
+			
+			// Im Reinigungsmodus -> State: FakeGlasHolen
+			IF NOT breinigung THEN
+				eState := eCHECK_Glas;
+			ELSE 
+				eState := eFakeGlasHolen;
+				bReinigungstart :=FALSE;
+			END_IF
+			
+			bToggleSchankanlage := FALSE;
+			bEntnahmeGUIReset := FALSE;
+			
+		//ELSIF (nEntnahmeplatz < (nOrderSize-nOrderCounter)) OR (NOT bEntnahmeOben AND NOT bEntnahmeUnten) OR (nOrderSize > 4 AND (NOT bEntnahmeOben OR NOT bEntnahmeUnten)) THEN  // ACHTUNG WENN bestätigt wird hängt sich das programm auf!
+		ELSIF (bToggleSchankanlage AND  sMessageTypeSchankanlage = 't' AND (nEntnahmeplatz < (nOrderSize-nOrderCounter) OR (nOrderSize > 4 AND (NOT bEntnahmeOben OR NOT bEntnahmeUnten)))) THEN
+			sDisplay := 'Bitte Entnahme Entleeren! Kein Platz auf der Entnahme!';
+			sDataSchankanlageSend := 'S50';
+			nNextState := eS10_Ready;
+			bButtonConfirmMessage := FALSE;
+			ptTrigger := ADR(bButtonConfirmMessage);
+			
+			eSTATE := eDISPLAY;
+			//bOrderLock := FALSE;
+		END_IF
+
+	// CHECK GLAS	
+	eCHECK_Glas :
+		bPulseStartO := FALSE;
+		bPulseStartU := FALSE;
+		bPulseStartZ := FALSE;
+		bEntnahmeGUIReset := FALSE;
+		nNextState := eState;
+		//Lichtsignale
+		bLampeRed := FALSE;
+		bLampeYellow := TRUE;
+		bLampeGreen := FALSE;
+		bLampeYellow := TRUE;
+		//Kommunikation
+		sDataSchankanlageSend := 'S20';
+		sDataRoboterSend := 'R100';
+		
+		// Verrigeln Zufuhr
+		IF NOT bSafe_Zufuhr THEN
+			bPulseStartZ := TRUE;
+		END_IF
+		
+		IF Glas[nGlasSchankanlageHold] (*AND bSafe_Zufuhr*) THEN 
+			eState := eS20_GlasHolen;
+		ELSE
+			sDisplay := 'Bitte Gläser nachfüllen';
+			nNextState := eCHECK_Glas;
+			bButtonConfirmMessage := FALSE;
+			ptTrigger := ADR(bButtonConfirmMessage);
+			
+			eSTATE := eDISPLAY;
+		END_IF
+
+	// GLAS HOLEN
+	
+	eS20_GlasHolen :
+		//Lichtisgnale
+		bPulseStartZ := FALSE;
+		bLampeRed := FALSE;
+		bLampeYellow := TRUE;
+		bLampeGreen := FALSE;
+		//Kommunikation
+		sDataSchankanlageSend := 'S20';
+		sDataRoboterSend := F_ROBOTER_MESSAGE_SHORT('R2', nGlasSchankanlageHold);
+		
+		IF bToggleRoboter AND nStatusRoboter = 2 THEN
+			eState := eS30_ZapfhahnAnfahren;
+			bToggleRoboter := FALSE;
+		END_IF
+		
+		nNextState := eState;
+	
+	// ZAPFHAHN ANFAHREN
+	eS30_ZapfhahnAnfahren :
+		nNextState := eState;
+		//Lichtsignale
+		bLampeRed := FALSE;
+		bLampeYellow := TRUE;
+		bLampeGreen := FALSE;
+		//Kommunikation
+		sDataSchankanlageSend := 'S30';
+		sDataRoboterSend := F_ROBOTER_MESSAGE_SHORT('R3', Zapfhahn[nGetraenkTasteSchankanlageHold, nGetraenkSpalteSchankanlageHold]);
+		
+		IF bToggleRoboter AND nStatusRoboter = 3 THEN
+			IF bDEMO THEN
+				eState := eZapfvorgang_DEMO;
+			ELSE
+				eState := eSTART_Zapfvorgang;
+			END_IF
+			
+			bToggleRoboter := FALSE;
+		END_IF
+		
+	//Für Reinigung fake ablauf
+	eFakeGlasHolen:
+		sDataSchankanlageSend := 'S20';
+		eState := eFakeZapfhanAnfaren;
+		
+	eFakeZapfhanAnfaren :
+		sDataSchankanlageSend := 'S30';
+		eState := eSTART_Zapfvorgang;
+		//eState := eFakeEntnahme;			//  start_Zapfvorgang --> Ohne Credits
+		
+	eFakeEntnahme : 
+		sDataSchankanlageSend := 'S40';
+		durchlauffinished := TRUE;
+		eState := 0;
+		
+	
+	
+	// START ZAPFVORGANG	
+	eSTART_Zapfvorgang :
+		nNextState := eState;
+		//Lichtsignale
+		bLampeRed := FALSE;
+		bLampeYellow := TRUE;
+		bLampeGreen := FALSE;
+		//Kommunikation
+		sDataSchankanlageSend := F_SCHANKANLAGE_MESSAGE('T', nGetraenkSpalteSchankanlageHold, nGetraenkTasteSchankanlageHold, nGlasSchankanlageHold);
+		
+		IF nProzentSchankanlage = 0 AND sMessageTypeSchankanlage = 'p' THEN
+			eState := eT_Zapfvorgang;
+			IF bReinigung THEN
+				bCreditsGo := FALSE;  // !! 9:20 8.7.21
+			END_IF
+		END_IF
+		nNextState := eState;
+	
+	// ZAPFVORGANG
+	eT_Zapfvorgang :
+		//Lichtsignale
+		bLampeRed := FALSE;
+		bLampeYellow := TRUE;
+		bLampeGreen := FALSE;
+		
+		IF nProzentSchankanlageHold <= nProzentSchankanlage THEN
+			nTargetProzent := nProzentSchankanlage + 10;
+			nProzentSchankanlageHold := nProzentSchankanlage;
+		END_IF
+		
+		IF nTargetProzent > 110 THEN
+			nTargetProzent := 110;
+		END_IF
+		sDataSchankanlageSend := '';
+		//Reinigungsmodus nicht Aktiv
+		IF NOT bReinigung THEN
+			sDataRoboterSend := F_ROBOTER_MESSAGE_LONG('R6', nGlasSchankanlageHold, Zapfhahn[nGetraenkTasteSchankanlageHold, nGetraenkSpalteSchankanlageHold], nTargetProzent);
+		END_IF
+		
+								
+		IF (bToggleRoboter AND nProzentRoboter = 110 AND nStatusRoboter = 6) OR (bReinigung AND nProzentSchankanlage = 100) THEN // Fall Mischgetränk noch nicht impelementiert
+			//Im Reinigungsmodus Fakeenthame anfahren
+			IF bReinigung THEN
+				eState := eFakeEntnahme;
+				bToggleSchankanlage := FALSE;
+				bToggleRoboter := FALSE;
+			ELSE
+				eState := eCHECK_Entnahme;
+				bToggleSchankanlage := FALSE;
+				bToggleRoboter := FALSE;
+			END_IF
+		END_IF
+		bPulseStartO := FALSE;
+		bPulseStartU := FALSE;
+	
+	// CHECK ENTNAHME	
+	eCHECK_Entnahme :
+		nNextState := eState;
+		//Lichtsignale
+		bLampeRed := FALSE;
+		bLampeYellow := TRUE;
+		bLampeGreen := FALSE;
+		//Kommunikation
+		sDataSchankanlageSend := 'S40';
+		sDataRoboterSend := 'R100';
+		
+		IF (nOrderSize<=4 AND bEntnahmeOben) THEN 	// Obere Entnahme Frei
+			IF NOT bSafe_Oben THEN
+				bPulseStartO := TRUE;
+			END_IF
+				//delay für verrigelung
+				delay(IN := TRUE, PT:= T#1S);
+            	IF NOT (delay.Q) THEN
+                	RETURN;
+           	 	END_IF;
+        		delay(IN := FALSE);
+				
+			FOR i := 0 TO 3 BY 1 DO
+				IF Entnahme[i] = 0 THEN
+					nEntnahme := i;
+					eState := eS40_EntnahmeAnfahren;
+					EXIT;
+				END_IF
+			END_FOR
+		ELSIF (nOrderSize<=4 AND bEntnahmeUnten) THEN // Untere Entnahme Frei
+						
+			IF NOT bSafe_Unten THEN
+				bPulseStartU := TRUE;
+			END_IF
+
+				//delay für verrigelung
+				delay(IN := TRUE, PT:= T#1S);
+            	IF NOT (delay.Q) THEN
+                	RETURN;
+           	 	END_IF;
+        		delay(IN := FALSE);			
+			
+			FOR i := 4 TO 7 BY 1 DO
+				IF Entnahme[i] = 0 THEN
+					nEntnahme := i;
+					eState := eS40_EntnahmeAnfahren;
+					EXIT;
+				END_IF
+			END_FOR
+		ELSIF (nOrderSize>4 AND bEntnahmeUnten OR bEntnahmeOben) THEN // Beide Frei
+			IF NOT bSafe_Oben THEN
+				bPulseStartO := TRUE;
+			END_IF
+			
+			IF NOT bSafe_Unten THEN
+				bPulseStartU := TRUE;
+			END_IF
+			
+			//delay für verrigelung
+			delay(IN := TRUE, PT:= T#1S);
+            IF NOT (delay.Q) THEN
+                RETURN;
+           	 END_IF;
+        	delay(IN := FALSE);
+			
+			FOR i := 0 TO 7 BY 1 DO
+				IF Entnahme[i] = 0 THEN
+					nEntnahme := i;
+					eState := eS40_EntnahmeAnfahren;
+					EXIT;
+				END_IF
+			END_FOR
+		ELSE // Sonst Leeren
+			sDisplay := 'Bitte Entnahme Entleeren! Kein Platz auf der Entnahme!';
+			sDataSchankanlageSend := 'S50';
+			nNextState := eCHECK_Entnahme;
+			bButtonConfirmMessage := FALSE;
+			ptTrigger := ADR(bButtonConfirmMessage);
+			
+			eSTATE := eDISPLAY;
+		END_IF
+		
+	// ENTNAHME ANFAHREN	
+	eS40_EntnahmeAnfahren :
+		bPulseStartO := FALSE;
+		bPulseStartU := FALSE;
+		nNextState := eState;
+		//Lichtsignale
+		bLampeRed := FALSE;
+		bLampeYellow := TRUE;
+		bLampeGreen := FALSE;
+		//Kommunikation
+
+		
+		IF (nOrderSize<=4 AND bEntnahmeOben) AND bSafe_Oben THEN 	// Obere Entnahme Frei
+			sDataSchankanlageSend := 'S40';
+			sDataRoboterSend := F_ROBOTER_MESSAGE_SHORT('R4', nEntnahme + 1);
+			IF bToggleRoboter AND nStatusRoboter = 4 THEN
+			nEntnahmeHold := nEntnahme;
+			nEntnahme := nEntnahme + 1;
+			nOrderCounter := nOrderCounter + 1;
+		
+			eState := eMESSAGE_RESET;
+			bEntnahmeGUI := TRUE;
+			bToggleRoboter := FALSE;
+			END_IF
+		ELSIF (nOrderSize<=4 AND bEntnahmeUnten) AND bSafe_Unten THEN // Untere Entnahme Frei	
+			sDataSchankanlageSend := 'S40';
+			sDataRoboterSend := F_ROBOTER_MESSAGE_SHORT('R4', nEntnahme + 1);
+			IF bToggleRoboter AND nStatusRoboter = 4 THEN
+			nEntnahmeHold := nEntnahme;
+			nEntnahme := nEntnahme + 1;
+			nOrderCounter := nOrderCounter + 1;
+		
+			eState := eMESSAGE_RESET;
+			bEntnahmeGUI := TRUE;
+			bToggleRoboter := FALSE;
+			END_IF
+		ELSIF (nOrderSize>4 AND bEntnahmeUnten OR bEntnahmeOben) AND bSafe_Oben AND bSafe_Unten THEN // Beide Frei
+			sDataSchankanlageSend := 'S40';
+			sDataRoboterSend := F_ROBOTER_MESSAGE_SHORT('R4', nEntnahme + 1);
+			IF bToggleRoboter AND nStatusRoboter = 4 THEN
+			nEntnahmeHold := nEntnahme;
+			nEntnahme := nEntnahme + 1;
+			nOrderCounter := nOrderCounter + 1;
+		
+			eState := eMESSAGE_RESET;
+			bEntnahmeGUI := TRUE;
+			bToggleRoboter := FALSE;
+			END_IF
+		ELSE // Sonst Entsperren
+			sDisplay := 'Bitte Entnahme Schießen!';
+			sDataSchankanlageSend := 'S50';
+			nNextState := eCHECK_Entnahme;
+			bButtonConfirmMessage := FALSE;
+			ptTrigger := ADR(bButtonConfirmMessage);
+			
+			eSTATE := eDISPLAY;
+		END_IF		
+		
+
+	
+	// MESSAGE RESET	
+	eMESSAGE_RESET :
+		nNextState := eState;
+		//Lichtsignale
+		bLampeRed := FALSE;
+		bLampeYellow := TRUE;
+		bLampeGreen := FALSE;
+		// Zapfhahn-Mapping initialisieren (ausgelagert in F_INIT_ZAPFHAHN)
+		// Tabelle: Getränk[Taste, Spalte] → Zapfhahn-Nummer
+		IF bINIT_Reset THEN
+			F_INIT_ZAPFHAHN(Zapfhahn := Zapfhahn);
+			bINIT_Reset := FALSE;
+		END_IF
+		
+		// Reset DATA variables Schankanlage
+		sMessageTypeSchankanlage := '';
+		bToggleSchankanlage := FALSE;
+		nGetraenkSpalteSchankanlage := 0;
+		nGetraenkTasteSchankanlage := 0;
+		nGlasSchankanlage := 0;
+		nProzentSchankanlage := 0;
+		
+		// Reset DATA variables Roboter
+		sMessageTypeRoboter := '';
+		bToggleRoboter := FALSE;
+		nStatusRoboter := 0;
+		nZapfhahnRoboter := 0;
+		nGlasRoboter := 0;
+		nEntnahmeRoboter := 0;
+		nProzentRoboter := 0;
+		
+		// Reset DATA buffer
+		nGetraenkTasteSchankanlageHold := 0;
+		nGetraenkSpalteSchankanlageHold := 0;
+		nGlasSchankanlageHold := 0;
+		nProzentSchankanlageHold := 0;
+		
+		// Change state
+		eState := eS10_Ready;
+	
+	// ERROR	
+	eS50_Error :
+		sDataSchankanlageSend := 'S50';
+		sDataRoboterSend := 'R500';
+		//Lichtsignale
+		bLampeRed := TRUE;
+		bLampeYellow := FALSE;
+		bLampeGreen := FALSE;
+		
+		sDisplay := 'ERROR MESSAGE';
+		nNextState := eS00_Init;
+		bButtonConfirmMessage := FALSE;
+		ptTrigger := ADR(bButtonConfirmMessage);
+		
+		eState := eDISPLAY;
+		nNextState := eS00_Init;
+	
+	// DISPLAY
+	eDISPLAY :	
+	bLampeYellow := TRUE;	
+		IF ptTrigger^ THEN
+			sDisplay := '';	
+			eState := nNextState;
+		END_IF
+		
+	// HOLD
+	eS70_Hold :
+		sDataSchankanlageSend := 'S70';
+		sDataRoboterSend := 'R700';
+		
+		bLampeRed := TRUE;
+		bLampeYellow := TRUE;
+		bLampeGreen := FALSE;
+		
+		sDisplay := 'Schankroboter gestoppt! Zum Starten Grünen Knopf betätigen und bestätigen';
+		
+		bButtonConfirmMessage := FALSE;
+		ptTrigger := ADR(bButtonConfirmMessage);
+		
+		eState := eDISPLAY;
+	
+	// ZAPFVORGANG DEMO
+	eZapfvorgang_DEMO :
+		nNextState := eState;
+		bLampeYellow := TRUE;
+		nProzentSchankanlage := nProzentSchankanklageDEMO;
+		
+		IF nProzentSchankanlageHold <= nProzentSchankanlage THEN
+			nTargetProzent := nProzentSchankanlage + 10;
+			nProzentSchankanlageHold := nProzentSchankanlage;
+		END_IF
+		
+		IF nTargetProzent > 110 THEN
+			nTargetProzent := 110;
+		END_IF
+		
+		sDataSchankanlageSend := '';
+		sDataRoboterSend := F_ROBOTER_MESSAGE_LONG('R6', nGlasSchankanlageHold, Zapfhahn[nGetraenkTasteSchankanlageHold, nGetraenkSpalteSchankanlageHold], nTargetProzent);	
+		tTimerDEMO(IN:= NOT tTimerDEMO.Q, PT:= T#0.5S);
+		
+		IF tTimerDEMO.Q THEN
+			nProzentSchankanklageDEMO := nProzentSchankanklageDEMO + 10;
+		END_IF
+				
+		IF bToggleRoboter AND nProzentRoboter = 110 AND nStatusRoboter = 6 THEN // Fall Mischgetränk noch nicht impelementiert
+			eState := eCHECK_Entnahme;
+			nProzentSchankanklageDEMO := 0;
+			bToggleSchankanlage := FALSE;
+			bToggleRoboter := FALSE;
+		END_IF
+	
+		
+		
+END_CASE
+
+// ============================================================
+// ABSCHNITT 6: KOMMUNIKATION SENDEN
+//   sDataSchankanlageSend → UDP 28004 (Schankanlage)
+//   sDataRoboterSend      → TCP 28003 (Roboter IRB-120)
+// ============================================================
+
+// UDP senden an Schankanlage
+IF sDataSchankanlageSend <> '' THEN
+	fbUdpSendSchankanlage(sIPAddress := sIPAddressSchankanlage,
+						  nPort := nPortSchankanlage,
+						  sInput := sDataSchankanlageSend,
+						  hSocket := hSocketSchankanlage);
+END_IF
+
+// TCP senden an Roboter (IRB-120)
+IF sDataRoboterSend <> '' THEN
+	fbTcpSendRoboter(sInput:= sDataRoboterSend, hSocket:= hSocketRoboter);
+END_IF]]></ST>
+    </Implementation>
+    <LineIds Name="MAIN">
+      <LineId Id="6758" Count="0" />
+      <LineId Id="1120" Count="10" />
+      <LineId Id="6338" Count="0" />
+      <LineId Id="6337" Count="0" />
+      <LineId Id="2613" Count="4" />
+      <LineId Id="2612" Count="0" />
+      <LineId Id="2618" Count="1" />
+      <LineId Id="1131" Count="18" />
+      <LineId Id="6869" Count="0" />
+      <LineId Id="6641" Count="0" />
+      <LineId Id="6640" Count="0" />
+      <LineId Id="6644" Count="1" />
+      <LineId Id="7352" Count="0" />
+      <LineId Id="7357" Count="1" />
+      <LineId Id="7353" Count="0" />
+      <LineId Id="7359" Count="0" />
+      <LineId Id="7361" Count="1" />
+      <LineId Id="7360" Count="0" />
+      <LineId Id="6646" Count="0" />
+      <LineId Id="2283" Count="0" />
+      <LineId Id="2166" Count="0" />
+      <LineId Id="2835" Count="0" />
+      <LineId Id="2839" Count="1" />
+      <LineId Id="2838" Count="0" />
+      <LineId Id="3029" Count="0" />
+      <LineId Id="2836" Count="0" />
+      <LineId Id="2717" Count="0" />
+      <LineId Id="4474" Count="1" />
+      <LineId Id="4473" Count="0" />
+      <LineId Id="2837" Count="0" />
+      <LineId Id="2169" Count="0" />
+      <LineId Id="4725" Count="5" />
+      <LineId Id="4732" Count="0" />
+      <LineId Id="4724" Count="0" />
+      <LineId Id="6503" Count="6" />
+      <LineId Id="6511" Count="3" />
+      <LineId Id="6517" Count="0" />
+      <LineId Id="6981" Count="0" />
+      <LineId Id="6520" Count="4" />
+      <LineId Id="6501" Count="0" />
+      <LineId Id="2727" Count="0" />
+      <LineId Id="2843" Count="0" />
+      <LineId Id="6354" Count="1" />
+      <LineId Id="6982" Count="0" />
+      <LineId Id="4742" Count="0" />
+      <LineId Id="4746" Count="0" />
+      <LineId Id="4748" Count="1" />
+      <LineId Id="4745" Count="0" />
+      <LineId Id="4759" Count="0" />
+      <LineId Id="4751" Count="0" />
+      <LineId Id="4753" Count="0" />
+      <LineId Id="4755" Count="1" />
+      <LineId Id="4752" Count="0" />
+      <LineId Id="4758" Count="0" />
+      <LineId Id="4744" Count="0" />
+      <LineId Id="4610" Count="0" />
+      <LineId Id="4623" Count="0" />
+      <LineId Id="4622" Count="0" />
+      <LineId Id="5416" Count="2" />
+      <LineId Id="5526" Count="0" />
+      <LineId Id="5528" Count="0" />
+      <LineId Id="4862" Count="0" />
+      <LineId Id="6990" Count="0" />
+      <LineId Id="5630" Count="0" />
+      <LineId Id="6983" Count="4" />
+      <LineId Id="6989" Count="0" />
+      <LineId Id="5632" Count="0" />
+      <LineId Id="4618" Count="0" />
+      <LineId Id="4600" Count="2" />
+      <LineId Id="5424" Count="0" />
+      <LineId Id="4603" Count="3" />
+      <LineId Id="5425" Count="0" />
+      <LineId Id="4607" Count="0" />
+      <LineId Id="4584" Count="0" />
+      <LineId Id="7894" Count="0" />
+      <LineId Id="2282" Count="0" />
+      <LineId Id="1175" Count="3" />
+      <LineId Id="4145" Count="0" />
+      <LineId Id="5746" Count="1" />
+      <LineId Id="6991" Count="0" />
+      <LineId Id="2832" Count="1" />
+      <LineId Id="2831" Count="0" />
+      <LineId Id="2834" Count="0" />
+      <LineId Id="1179" Count="1" />
+      <LineId Id="7485" Count="1" />
+      <LineId Id="1980" Count="0" />
+      <LineId Id="6992" Count="0" />
+      <LineId Id="1182" Count="1" />
+      <LineId Id="1387" Count="0" />
+      <LineId Id="1184" Count="3" />
+      <LineId Id="4144" Count="0" />
+      <LineId Id="6999" Count="0" />
+      <LineId Id="6995" Count="2" />
+      <LineId Id="3517" Count="0" />
+      <LineId Id="6998" Count="0" />
+      <LineId Id="1188" Count="1" />
+      <LineId Id="1669" Count="0" />
+      <LineId Id="7335" Count="0" />
+      <LineId Id="7338" Count="0" />
+      <LineId Id="7504" Count="5" />
+      <LineId Id="7500" Count="0" />
+      <LineId Id="7533" Count="0" />
+      <LineId Id="7535" Count="1" />
+      <LineId Id="7534" Count="0" />
+      <LineId Id="7501" Count="0" />
+      <LineId Id="7330" Count="0" />
+      <LineId Id="7000" Count="0" />
+      <LineId Id="5775" Count="3" />
+      <LineId Id="5774" Count="0" />
+      <LineId Id="5743" Count="0" />
+      <LineId Id="7006" Count="0" />
+      <LineId Id="7008" Count="25" />
+      <LineId Id="7007" Count="0" />
+      <LineId Id="1198" Count="2" />
+      <LineId Id="7487" Count="1" />
+      <LineId Id="7537" Count="0" />
+      <LineId Id="5748" Count="0" />
+      <LineId Id="4146" Count="0" />
+      <LineId Id="7054" Count="0" />
+      <LineId Id="7056" Count="1" />
+      <LineId Id="7055" Count="0" />
+      <LineId Id="3518" Count="0" />
+      <LineId Id="7058" Count="0" />
+      <LineId Id="1201" Count="1" />
+      <LineId Id="7342" Count="0" />
+      <LineId Id="7531" Count="0" />
+      <LineId Id="7528" Count="1" />
+      <LineId Id="7527" Count="0" />
+      <LineId Id="1670" Count="0" />
+      <LineId Id="1204" Count="4" />
+      <LineId Id="1794" Count="0" />
+      <LineId Id="1209" Count="5" />
+      <LineId Id="3519" Count="0" />
+      <LineId Id="1215" Count="0" />
+      <LineId Id="7062" Count="0" />
+      <LineId Id="7530" Count="0" />
+      <LineId Id="7060" Count="1" />
+      <LineId Id="7059" Count="0" />
+      <LineId Id="7063" Count="0" />
+      <LineId Id="1216" Count="1" />
+      <LineId Id="1675" Count="0" />
+      <LineId Id="1219" Count="3" />
+      <LineId Id="3141" Count="1" />
+      <LineId Id="1223" Count="2" />
+      <LineId Id="4147" Count="0" />
+      <LineId Id="7066" Count="0" />
+      <LineId Id="7064" Count="1" />
+      <LineId Id="3520" Count="0" />
+      <LineId Id="7067" Count="0" />
+      <LineId Id="1226" Count="1" />
+      <LineId Id="1977" Count="0" />
+      <LineId Id="1229" Count="1" />
+      <LineId Id="2379" Count="0" />
+      <LineId Id="2382" Count="0" />
+      <LineId Id="2381" Count="0" />
+      <LineId Id="2380" Count="0" />
+      <LineId Id="2378" Count="0" />
+      <LineId Id="1231" Count="1" />
+      <LineId Id="3139" Count="0" />
+      <LineId Id="4893" Count="0" />
+      <LineId Id="4902" Count="3" />
+      <LineId Id="4894" Count="2" />
+      <LineId Id="5109" Count="0" />
+      <LineId Id="4897" Count="2" />
+      <LineId Id="5213" Count="0" />
+      <LineId Id="4900" Count="0" />
+      <LineId Id="5210" Count="0" />
+      <LineId Id="4892" Count="0" />
+      <LineId Id="1233" Count="2" />
+      <LineId Id="4148" Count="0" />
+      <LineId Id="7070" Count="0" />
+      <LineId Id="7068" Count="1" />
+      <LineId Id="3521" Count="0" />
+      <LineId Id="7071" Count="0" />
+      <LineId Id="1236" Count="3" />
+      <LineId Id="8108" Count="2" />
+      <LineId Id="1240" Count="0" />
+      <LineId Id="3132" Count="0" />
+      <LineId Id="1241" Count="2" />
+      <LineId Id="7075" Count="3" />
+      <LineId Id="3522" Count="0" />
+      <LineId Id="1683" Count="0" />
+      <LineId Id="1245" Count="6" />
+      <LineId Id="1253" Count="0" />
+      <LineId Id="7072" Count="0" />
+      <LineId Id="4879" Count="2" />
+      <LineId Id="1254" Count="0" />
+      <LineId Id="1978" Count="0" />
+      <LineId Id="1256" Count="0" />
+      <LineId Id="7073" Count="1" />
+      <LineId Id="4867" Count="0" />
+      <LineId Id="4872" Count="1" />
+      <LineId Id="4868" Count="0" />
+      <LineId Id="4866" Count="0" />
+      <LineId Id="1258" Count="1" />
+      <LineId Id="4870" Count="0" />
+      <LineId Id="1260" Count="0" />
+      <LineId Id="3133" Count="0" />
+      <LineId Id="7489" Count="0" />
+      <LineId Id="1261" Count="2" />
+      <LineId Id="4149" Count="0" />
+      <LineId Id="7079" Count="3" />
+      <LineId Id="3523" Count="0" />
+      <LineId Id="1264" Count="1" />
+      <LineId Id="6018" Count="0" />
+      <LineId Id="5996" Count="0" />
+      <LineId Id="7510" Count="2" />
+      <LineId Id="7759" Count="0" />
+      <LineId Id="7755" Count="3" />
+      <LineId Id="7204" Count="0" />
+      <LineId Id="7760" Count="0" />
+      <LineId Id="6003" Count="5" />
+      <LineId Id="6001" Count="0" />
+      <LineId Id="6009" Count="0" />
+      <LineId Id="7514" Count="0" />
+      <LineId Id="7516" Count="0" />
+      <LineId Id="7515" Count="0" />
+      <LineId Id="7205" Count="0" />
+      <LineId Id="7768" Count="5" />
+      <LineId Id="7761" Count="0" />
+      <LineId Id="7518" Count="0" />
+      <LineId Id="6011" Count="5" />
+      <LineId Id="6010" Count="0" />
+      <LineId Id="6028" Count="0" />
+      <LineId Id="7519" Count="1" />
+      <LineId Id="7370" Count="0" />
+      <LineId Id="7523" Count="0" />
+      <LineId Id="7525" Count="1" />
+      <LineId Id="7524" Count="0" />
+      <LineId Id="7521" Count="0" />
+      <LineId Id="7776" Count="4" />
+      <LineId Id="7774" Count="1" />
+      <LineId Id="6029" Count="5" />
+      <LineId Id="6027" Count="0" />
+      <LineId Id="7042" Count="0" />
+      <LineId Id="7044" Count="5" />
+      <LineId Id="7043" Count="0" />
+      <LineId Id="6002" Count="0" />
+      <LineId Id="7641" Count="0" />
+      <LineId Id="1277" Count="1" />
+      <LineId Id="7481" Count="1" />
+      <LineId Id="4150" Count="0" />
+      <LineId Id="7083" Count="3" />
+      <LineId Id="3524" Count="0" />
+      <LineId Id="1280" Count="1" />
+      <LineId Id="7704" Count="0" />
+      <LineId Id="7742" Count="1" />
+      <LineId Id="7718" Count="7" />
+      <LineId Id="7705" Count="1" />
+      <LineId Id="7744" Count="1" />
+      <LineId Id="7726" Count="7" />
+      <LineId Id="7707" Count="1" />
+      <LineId Id="7746" Count="1" />
+      <LineId Id="7734" Count="7" />
+      <LineId Id="7709" Count="8" />
+      <LineId Id="7703" Count="0" />
+      <LineId Id="7702" Count="0" />
+      <LineId Id="1295" Count="0" />
+      <LineId Id="3137" Count="0" />
+      <LineId Id="1297" Count="1" />
+      <LineId Id="4151" Count="0" />
+      <LineId Id="7087" Count="3" />
+      <LineId Id="1299" Count="1" />
+      <LineId Id="1383" Count="0" />
+      <LineId Id="1301" Count="17" />
+      <LineId Id="1570" Count="0" />
+      <LineId Id="1384" Count="1" />
+      <LineId Id="1319" Count="0" />
+      <LineId Id="1386" Count="0" />
+      <LineId Id="1320" Count="29" />
+      <LineId Id="7091" Count="0" />
+      <LineId Id="2722" Count="0" />
+      <LineId Id="1350" Count="0" />
+      <LineId Id="2821" Count="1" />
+      <LineId Id="1351" Count="1" />
+      <LineId Id="1796" Count="0" />
+      <LineId Id="1353" Count="2" />
+      <LineId Id="4734" Count="0" />
+      <LineId Id="1356" Count="2" />
+      <LineId Id="3527" Count="0" />
+      <LineId Id="1361" Count="1" />
+      <LineId Id="1366" Count="1" />
+      <LineId Id="2176" Count="2" />
+      <LineId Id="2188" Count="0" />
+      <LineId Id="2190" Count="0" />
+      <LineId Id="2823" Count="0" />
+      <LineId Id="2825" Count="1" />
+      <LineId Id="2824" Count="0" />
+      <LineId Id="2189" Count="0" />
+      <LineId Id="2180" Count="0" />
+      <LineId Id="3030" Count="0" />
+      <LineId Id="2182" Count="2" />
+      <LineId Id="2179" Count="0" />
+      <LineId Id="2383" Count="1" />
+      <LineId Id="2386" Count="0" />
+      <LineId Id="4152" Count="0" />
+      <LineId Id="3528" Count="0" />
+      <LineId Id="2387" Count="0" />
+      <LineId Id="2409" Count="0" />
+      <LineId Id="2407" Count="0" />
+      <LineId Id="2388" Count="9" />
+      <LineId Id="2415" Count="0" />
+      <LineId Id="2402" Count="0" />
+      <LineId Id="2416" Count="0" />
+      <LineId Id="2410" Count="1" />
+      <LineId Id="2417" Count="0" />
+      <LineId Id="2403" Count="0" />
+      <LineId Id="5008" Count="0" />
+      <LineId Id="2412" Count="0" />
+      <LineId Id="2405" Count="1" />
+      <LineId Id="2385" Count="0" />
+      <LineId Id="8002" Count="1" />
+      <LineId Id="3239" Count="0" />
+      <LineId Id="1369" Count="2" />
+      <LineId Id="2370" Count="0" />
+      <LineId Id="1372" Count="3" />
+      <LineId Id="2372" Count="0" />
+      <LineId Id="1376" Count="1" />
+      <LineId Id="2371" Count="0" />
+      <LineId Id="1378" Count="2" />
+      <LineId Id="1031" Count="0" />
+      <LineId Id="7093" Count="0" />
+      <LineId Id="7092" Count="0" />
+      <LineId Id="2620" Count="0" />
+      <LineId Id="2374" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

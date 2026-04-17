@@ -1,0 +1,14 @@
+<div id="Content1_23" data-tchmi-type="TcHmi.Controls.System.TcHmiContent" data-tchmi-top="0" data-tchmi-left="0" data-tchmi-width="700" data-tchmi-height="355">
+
+
+<script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "rgba(185, 185, 185, 1)"
+}
+</script>
+
+<div id="TcHmi_Controls_Beckhoff_TcHmiImage_10" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiImage" data-tchmi-height="210" data-tchmi-height-unit="px" data-tchmi-left="124" data-tchmi-left-unit="px" data-tchmi-src="Imports/Images/MCI_DUH_Logo_4c_neg.png" data-tchmi-top="53" data-tchmi-top-unit="px" data-tchmi-width="437" data-tchmi-width-unit="px">
+
+</div>
+
+</div>

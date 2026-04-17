@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.3">
+  <POU Name="FB_UDP_Send" Id="{c3aa2410-2f89-4492-8406-fab99131eea6}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_UDP_Send
+VAR_INPUT
+	sIPAddress : T_IPv4Addr;
+	nPort : UDINT;
+	
+	sInput : STRING;
+	
+	hSocket   : T_HSOCKET;
+	
+	bTermSend : BOOL := TRUE;
+END_VAR
+VAR_OUTPUT
+	bBusy : BOOL;
+END_VAR
+VAR
+    bError    : BOOL;
+    nErrId    : UDINT;
+    
+	cbLen : UDINT;
+	
+	fbSendTo : FB_SocketUdpSendTo;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[cbLen := INT_TO_UDINT(LEN(sInput));
+
+IF bTermSend THEN
+	cbLen := cbLen + 1;
+END_IF
+
+IF hSocket.handle <> 0 THEN
+	fbSendTo(sSrvNetId := '',
+    		 hSocket := hSocket,
+    		 sRemoteHost := sIPAddress,
+    		 nRemotePort := nPort,
+    		 cbLen := cbLen,
+    		 pSrc := ADR(sInput),
+    		 bExecute := NOT fbSendTo.bBusy,
+    		 tTimeout := T#5S,
+			 bBusy => bBusy,
+    		 bError => bError,
+    		 nErrId => nErrId);			 
+END_IF]]></ST>
+    </Implementation>
+    <LineIds Name="FB_UDP_Send">
+      <LineId Id="163" Count="0" />
+      <LineId Id="165" Count="0" />
+      <LineId Id="158" Count="0" />
+      <LineId Id="161" Count="1" />
+      <LineId Id="157" Count="0" />
+      <LineId Id="41" Count="0" />
+      <LineId Id="113" Count="9" />
+      <LineId Id="111" Count="1" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

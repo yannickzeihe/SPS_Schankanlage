@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.3">
+  <Task Name="GUI" Id="{84616a78-0ee0-44a0-a57b-8df650e24d97}">
+    <!--CycleTime in micro seconds.-->
+    <CycleTime>5000</CycleTime>
+    <Priority>1</Priority>
+    <PouCall>
+      <Name>GUI_MAIN</Name>
+    </PouCall>
+    <TaskFBGuid>{31d346b7-6d08-4c3a-8c8a-d360b9f21126}</TaskFBGuid>
+    <Fb_init>{07ed5f41-956a-4c24-bde9-5bb957975fcb}</Fb_init>
+    <Fb_exit>{00aacb88-2237-4377-8cc3-fd63e0ece557}</Fb_exit>
+    <CycleUpdate>{c377a866-c37e-4a4d-879e-ee260532e62a}</CycleUpdate>
+    <PostCycleUpdate>{656529f0-69e5-4407-88de-f83dece57566}</PostCycleUpdate>
+  </Task>
+</TcPlcObject>

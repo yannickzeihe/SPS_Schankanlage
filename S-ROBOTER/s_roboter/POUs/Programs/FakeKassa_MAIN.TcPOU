@@ -1,0 +1,203 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.6">
+  <POU Name="FakeKassa_MAIN" Id="{e5f5e339-ac8d-45c2-b2e6-1f07ccf41de3}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM FakeKassa_MAIN
+VAR
+	// STATE MACHINE
+	eState : E_STATEFakeKassa := eReceiveData;
+	
+	// UDP Address/Port
+	sIPAddressKassensystem : T_IPv4Addr := '192.168.26.80';
+	nPortKassensystem : UDINT := 28001;
+	
+	// UDP Data Variables
+	sDataKassensystemSend: STRING := '$05';
+	sDataKassensystemReceive : STRING := '';
+	
+	// ASCII Strings
+	sENQ : STRING := '$05';
+	sACK : STRING := '$06';
+	sNAK : STRING := '$15';
+	
+	// Credits Data
+	Credits : ARRAY[0..12] OF STRING := ['0102', '0101', '0104', '0202', '0201', '0208', '0207', '0204', '0203', '0206', '0205', '0210', '0209'];
+	
+	// Loop
+	i : INT := 0;
+	
+	// Timeout Reset
+	bTimeout : BOOL;
+	
+	tTimeout : TIME := T#4S;
+	
+	fbTimer : TON;
+	
+	// Function Blocks
+	fbUdpSendKassensystem : FB_UDP_send;
+	fbUdpReceiveKassensystem : FB_UDP_receive;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// STATE MACHINE
+CASE eState OF
+	// RECEIVE DATA
+	eReceiveData :
+		// Finde Bestellung im Array
+		IF OrderTransfer[0] > 0 THEN
+			nCounterFK := 0;
+		ELSIF OrderTransfer[1] > 0 THEN
+			nCounterFK := 1;
+		ELSIF OrderTransfer[2] > 0 THEN
+			nCounterFK := 2;
+		ELSIF OrderTransfer[3] > 0 THEN
+			nCounterFK := 3;
+		ELSIF OrderTransfer[4] > 0 THEN
+			nCounterFK := 4;
+		ELSIF OrderTransfer[5] > 0 THEN
+			nCounterFK := 5;
+		ELSIF OrderTransfer[6] > 0 THEN
+			nCounterFK := 6;
+		ELSIF OrderTransfer[7] > 0 THEN
+			nCounterFK := 7;
+		ELSIF OrderTransfer[8] > 0 THEN
+			nCounterFK := 8;
+		ELSIF OrderTransfer[9] > 0 THEN
+			nCounterFK := 9;
+		ELSIF OrderTransfer[10] > 0 THEN
+			nCounterFK := 10;
+		ELSIF OrderTransfer[11] > 0 THEN
+			nCounterFK := 11;
+		ELSIF OrderTransfer[12] > 0 THEN
+			nCounterFK := 12;
+		END_IF
+	
+		fbUdpReceiveKassensystem(sIPAddress := sIPAddressKassensystem,
+								 nPort := nPortKassensystem,
+								 sOutput => sDataKassensystemReceive,
+								 hSocket => hSocketKassa);	 
+		i := nCounterFK;						 
+		fbTimer(IN := TRUE, PT := tTimeout, Q => bTimeout);
+		
+		IF sDataKassensystemReceive = sNAK OR sDataKassensystemReceive = sACK THEN
+			eState := eProcessData;
+			fbTimer(IN := FALSE);
+		ELSIF bTimeout THEN
+			eState := eIdle;		
+			fbTimer(IN := FALSE);
+		END_IF
+		
+	// PROCESS DATA
+	eProcessData :			 
+		IF bCreditsGO THEN
+			eState := eQueueCredit;
+		ELSE
+			eState := eIdle;
+		END_IF
+		
+	// IDLE
+	eIdle :
+		sDataKassensystemSend := sENQ;
+		eState := eSendData;
+	
+	// QUEUE CREDIT
+	eQueueCredit :
+		IF OrderTransfer[i] > 0 THEN
+			sDataKassensystemSend := F_FAKEKASSA_MESSAGE(1, Credits[i], '+', OrderTransfer[i], nKassaCounter);
+			OrderTransfer[i] := 0;
+			nKassaCounter := nKassaCounter + 1;
+			
+			IF nKassaCounter > 99 THEN
+				nKassaCounter := 0;
+			END_IF
+			
+		ELSE
+			sDataKassensystemSend := sENQ;
+		END_IF
+		
+		i := i + 1;
+		
+		IF i > 12 THEN
+			i := 0;				
+			bCreditsGO := FALSE;
+		END_IF
+		
+		eState := eSendData;
+
+	// SEND DATA
+	eSendData :
+		IF sDataKassensystemSend <> '' THEN
+			fbUdpSendKassensystem(sIPAddress := sIPAddressKassensystem,
+								  nPort := nPortKassensystem,
+								  sInput := sDataKassensystemSend,
+								  hSocket := hSocketKassa,
+								  bTermSend :=  FALSE);
+	  	END_IF
+
+		IF NOT fbUdpSendKassensystem.bBusy THEN
+			eState := eReceiveData;
+		END_IF
+END_CASE]]></ST>
+    </Implementation>
+    <LineIds Name="FakeKassa_MAIN">
+      <LineId Id="135" Count="0" />
+      <LineId Id="77" Count="0" />
+      <LineId Id="89" Count="0" />
+      <LineId Id="83" Count="0" />
+      <LineId Id="425" Count="26" />
+      <LineId Id="422" Count="1" />
+      <LineId Id="85" Count="2" />
+      <LineId Id="84" Count="0" />
+      <LineId Id="421" Count="0" />
+      <LineId Id="288" Count="0" />
+      <LineId Id="331" Count="0" />
+      <LineId Id="295" Count="0" />
+      <LineId Id="307" Count="0" />
+      <LineId Id="345" Count="0" />
+      <LineId Id="340" Count="1" />
+      <LineId Id="343" Count="0" />
+      <LineId Id="304" Count="0" />
+      <LineId Id="308" Count="0" />
+      <LineId Id="305" Count="1" />
+      <LineId Id="91" Count="0" />
+      <LineId Id="95" Count="0" />
+      <LineId Id="97" Count="1" />
+      <LineId Id="96" Count="0" />
+      <LineId Id="297" Count="0" />
+      <LineId Id="101" Count="2" />
+      <LineId Id="105" Count="1" />
+      <LineId Id="133" Count="0" />
+      <LineId Id="107" Count="0" />
+      <LineId Id="112" Count="0" />
+      <LineId Id="155" Count="0" />
+      <LineId Id="326" Count="0" />
+      <LineId Id="325" Count="0" />
+      <LineId Id="487" Count="0" />
+      <LineId Id="323" Count="1" />
+      <LineId Id="114" Count="0" />
+      <LineId Id="488" Count="0" />
+      <LineId Id="302" Count="1" />
+      <LineId Id="156" Count="0" />
+      <LineId Id="313" Count="0" />
+      <LineId Id="124" Count="0" />
+      <LineId Id="314" Count="0" />
+      <LineId Id="121" Count="1" />
+      <LineId Id="126" Count="1" />
+      <LineId Id="382" Count="0" />
+      <LineId Id="381" Count="0" />
+      <LineId Id="220" Count="0" />
+      <LineId Id="134" Count="0" />
+      <LineId Id="125" Count="0" />
+      <LineId Id="287" Count="0" />
+      <LineId Id="300" Count="0" />
+      <LineId Id="131" Count="1" />
+      <LineId Id="129" Count="0" />
+      <LineId Id="320" Count="0" />
+      <LineId Id="301" Count="0" />
+      <LineId Id="283" Count="0" />
+      <LineId Id="317" Count="0" />
+      <LineId Id="284" Count="0" />
+      <LineId Id="319" Count="0" />
+      <LineId Id="82" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

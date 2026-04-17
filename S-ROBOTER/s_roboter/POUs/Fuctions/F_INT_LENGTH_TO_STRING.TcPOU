@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.3">
+  <POU Name="F_INT_LENGTH_TO_STRING" Id="{3bc7fd70-f88e-4842-9af1-d7737c31ee6b}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION F_INT_LENGTH_TO_STRING : STRING
+VAR_INPUT
+	nValue : INT;
+	nLength : INT;
+END_VAR
+VAR
+	sOutput : STRING;
+	nCounter : INT := 0;
+	nDivider : LINT := 0;
+	i : INT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[FOR i:= nLength TO 0 BY -1 DO
+	nDivider := REAL_TO_INT(EXPT(10, i));
+
+	IF NOT (nValue = (nValue MOD nDivider)) THEN
+		nCounter := i + 1;
+		EXIT;
+	END_IF
+END_FOR
+
+nCounter := nLength - nCounter;
+
+sOutput := INT_TO_STRING(nValue);
+
+IF nCounter > 0 THEN
+	FOR i := 1 TO nCounter BY 1 DO
+		sOutput := CONCAT('0', sOutput);
+	END_FOR
+END_IF
+
+F_INT_LENGTH_TO_STRING := sOutput;]]></ST>
+    </Implementation>
+    <LineIds Name="F_INT_LENGTH_TO_STRING">
+      <LineId Id="88" Count="0" />
+      <LineId Id="96" Count="0" />
+      <LineId Id="104" Count="0" />
+      <LineId Id="102" Count="0" />
+      <LineId Id="105" Count="0" />
+      <LineId Id="107" Count="0" />
+      <LineId Id="106" Count="0" />
+      <LineId Id="97" Count="0" />
+      <LineId Id="113" Count="0" />
+      <LineId Id="111" Count="0" />
+      <LineId Id="110" Count="0" />
+      <LineId Id="33" Count="6" />
+      <LineId Id="41" Count="0" />
+      <LineId Id="7" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

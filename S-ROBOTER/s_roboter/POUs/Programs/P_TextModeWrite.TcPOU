@@ -1,0 +1,215 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.6">
+  <POU Name="P_TextModeWrite" Id="{652ec343-7a98-4431-94c1-1396ad0c018c}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM P_TextModeWrite
+(* Writing of CSV file in text mode. None of the field value is containing any non-printing control characters like line feed, carriage return, quotation marks, semicolon... *)
+VAR
+	bWrite			: BOOL := FALSE;(* Rising edge starts program execution *)
+	sNetId			: T_AmsNetId := '';	(* TwinCAT system network address *)
+	sFileName		: T_MaxString := 'C:\temp\Reinigung_Dokumentation.csv';(* CSV destination file path and name *)
+	sCSVLine		: T_MaxString := '';(* Single CSV text line (row, record), we are using string as record buffer (your are able to see created fields) *)
+	sCSVField		: T_MaxString := '';(* Single CSV field value (column, record field) *)
+	bBusy			: BOOL;
+	bError			: BOOL;
+	nErrId			: UDINT;
+	nRow	 		: UDINT 	:= 0;(* Row number (record) *)
+	nColumn			: UDINT 	:= 0;(* Column number (record field) *)
+	hFile			: UINT		:= 0;(* File handle of the source file *)
+	step			: DWORD 	:= 0;
+	fbFileOpen	: FB_FileOpen;(* Opens file *)
+	fbFileClose	: FB_FileClose;(* Closes file *)
+	fbFilePuts		: FB_FilePuts;(* Writes one record (line) *)
+	fbWriter		: FB_CSVMemBufferWriter;(* Helper function block used to create CSV data bytes (single record line) *)
+	database		: ARRAY[0..MAX_CSV_ROWS, 0..MAX_CSV_COLUMNS ] OF STRING(MAX_CSV_FIELD_LENGTH) :=[ (* Source PLC database *)
+	'Datum                     ', 'Reinigungsart     ', 'Name    ', '','',''];
+	
+	nRowN : Bool;
+
+	glv: INT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[bWrite := gvl.sStartWrite; 
+
+IF bWrite THEN
+	nRowN := TRUE;
+	gvl.sStartWrite := FALSE; 
+END_IF
+
+CASE step OF
+	0:	(* Wait for rising edge at bWrite variable *)
+		IF bWrite THEN
+			bWrite 		:= FALSE;
+			bBusy 		:= TRUE;
+			bError		:= FALSE;
+			nErrId		:= 0;
+			hFile		:= 0;
+			nRow	 	:= 0;
+			nColumn		:= 0;
+			step 		:= 1;
+		END_IF
+
+	1:	(* Open source file *)
+		fbFileOpen(  bExecute := FALSE  );
+		fbFileOpen( 	sNetId := sNetId, sPathName := sFileName, nMode := FOPEN_MODEAPPEND OR FOPEN_MODETEXT,(* Open file in TEXT mode! *)
+						ePath := PATH_GENERIC, bExecute := TRUE );
+		step := 2;
+
+	2:(* Wait until open not busy *)
+		fbFileOpen( bExecute := FALSE, bError => bError, nErrID => nErrID, hFile => hFile );
+		IF NOT fbFileOpen.bBusy THEN
+			IF NOT fbFileOpen.bError THEN
+				step := 3;
+			ELSE(* Error: file not found? *)
+				step := 100;
+			END_IF
+		END_IF
+
+	3:(* Convert one PLC record to CSV format *)
+		sCSVLine := '';
+		fbWriter.eCmd := eEnumCmd_First;(* Write first field value *)
+	
+		// Erste Spalte Datum
+		database[nRow,0] := sDateTime;
+		
+		// Reinigungsart in die zweite Spalte
+		IF bGrundR THEN
+			database[nRow,1] := 'Grundreinigung';
+			bGrundR := FALSE;
+		ELSIF bStandR THEN
+			database[nRow,1] := 'Standartreinigung';
+			bStandR := FALSE;
+		ELSE 
+			database[nRow,1] := 'Unbekannt';	
+		END_IF
+		
+		// Dritte Spalte Benutzername
+		database[nRow,2] := sNameReiniger;
+		
+		// Zusatzinfo über Mechanische Reinigung
+		IF nMechCleaning_Zahler = 7 AND nMechCleaning_ZapfKopf = 5 THEN
+			database[nRow,3] := 'FFC-Zähler UND Zapfkopf gereinigt';
+			nMechCleaning_Zahler := 0;
+			nMechCleaning_Zapfkopf := 0;
+		ELSIF nMechCleaning_Zahler = 7 THEN
+			database[nRow,3] := 'FFC-Zähler gereinigt';
+			nMechCleaning_Zahler := 0;
+		ELSIF nMechCleaning_ZapfKopf = 5 THEN
+			database[nRow,3] := 'Zapfkopf gereinigt';
+			nMechCleaning_Zapfkopf := 0;
+		ELSE
+			database[nRow,3] := '';
+		END_IF
+	
+		IF nRowN THEN
+			FOR nColumn := 0 TO MAX_CSV_COLUMNS BY 1 DO
+				sCSVField := STRING_TO_CSVFIELD( database[ nRow, nColumn ], FALSE );(* TODO: Get field value from your application *)
+
+				(* Add new field to the record buffer *)
+				fbWriter( 	pBuffer := ADR( sCSVLine ), cbBuffer := SIZEOF( sCSVLine ) - 1, putValue := sCSVField, pValue := 0, cbValue := 0,
+							bCRLF := (nColumn = MAX_CSV_COLUMNS ) );(* bCRLF == TRUE => Write CRLF after the last field value *)
+				IF fbWriter.bOk THEN
+					fbWriter.eCmd := eEnumCmd_Next;(* Write next field value *)
+				ELSE(* Error *)
+					step := 100;
+					RETURN;
+				END_IF
+			END_FOR(* FOR nColumn := 0... *)
+
+			(* FB_FilePuts adds allready CR (carriage return) to the written line.
+			We have to replace the $R$L characters with $L character to avoid double CR. *)
+			IF RIGHT( sCSVLine, 2 ) = '$R$L' THEN
+				sCSVLine := REPLACE( sCSVLine, '$L', 2, LEN( sCSVLine ) - 1 );
+			END_IF
+		
+			nRowN := FALSE;
+			nRow := nRow + 1;(* Increment number of created records (rows) *)
+			step := 4;(* Write record to the file *)
+		ELSE(* All rows written => Close file *)
+			step := 10;
+		END_IF
+	
+	4:	(* Write single text line *)
+		fbFilePuts( bExecute := FALSE );
+		fbFilePuts( sNetId := sNetId, hFile := hFile, sLine := sCSVLine, bExecute := TRUE );
+		step := 5;
+
+	5:(* Wait until write not busy *)
+		fbFilePuts( bExecute := FALSE, bError => bError, nErrID => nErrID );
+		IF NOT fbFilePuts.bBusy THEN
+			IF NOT fbFilePuts.bError THEN
+				step := 3;(* Write next record *)
+			ELSE(* Error *)
+				step := 100;
+			END_IF
+		END_IF
+
+	10:	(* Close source file *)
+		fbFileClose( bExecute := FALSE );
+		fbFileClose( sNetId := sNetId, hFile := hFile, bExecute := TRUE );
+		step := 11;
+
+	11:(* Wait until close not busy *)
+		fbFileClose( bExecute := FALSE, bError => bError, nErrID => nErrID );
+		IF ( NOT fbFileClose.bBusy ) THEN
+			hFile := 0;
+			step := 100;
+		END_IF
+
+	100: (* Error or ready step => cleanup *)
+		IF ( hFile <> 0 ) THEN
+			step := 10; (* Close the source file *)
+		ELSE
+			bBusy := FALSE;
+			step := 0;	(* Ready *)
+		END_IF
+
+END_CASE
+
+
+
+]]></ST>
+    </Implementation>
+    <LineIds Name="P_TextModeWrite">
+      <LineId Id="189" Count="0" />
+      <LineId Id="418" Count="0" />
+      <LineId Id="190" Count="0" />
+      <LineId Id="254" Count="0" />
+      <LineId Id="258" Count="0" />
+      <LineId Id="255" Count="0" />
+      <LineId Id="292" Count="0" />
+      <LineId Id="29" Count="1" />
+      <LineId Id="264" Count="0" />
+      <LineId Id="32" Count="28" />
+      <LineId Id="179" Count="0" />
+      <LineId Id="186" Count="2" />
+      <LineId Id="419" Count="0" />
+      <LineId Id="181" Count="1" />
+      <LineId Id="352" Count="0" />
+      <LineId Id="184" Count="1" />
+      <LineId Id="353" Count="0" />
+      <LineId Id="191" Count="1" />
+      <LineId Id="183" Count="0" />
+      <LineId Id="180" Count="0" />
+      <LineId Id="420" Count="0" />
+      <LineId Id="169" Count="0" />
+      <LineId Id="318" Count="0" />
+      <LineId Id="421" Count="0" />
+      <LineId Id="389" Count="3" />
+      <LineId Id="319" Count="1" />
+      <LineId Id="323" Count="0" />
+      <LineId Id="386" Count="2" />
+      <LineId Id="325" Count="1" />
+      <LineId Id="321" Count="0" />
+      <LineId Id="385" Count="0" />
+      <LineId Id="61" Count="0" />
+      <LineId Id="63" Count="0" />
+      <LineId Id="65" Count="10" />
+      <LineId Id="77" Count="7" />
+      <LineId Id="291" Count="0" />
+      <LineId Id="85" Count="1" />
+      <LineId Id="88" Count="2" />
+      <LineId Id="215" Count="0" />
+      <LineId Id="92" Count="39" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

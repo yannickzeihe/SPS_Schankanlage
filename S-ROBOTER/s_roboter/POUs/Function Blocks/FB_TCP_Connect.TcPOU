@@ -1,0 +1,105 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.6">
+  <POU Name="FB_TCP_Connect" Id="{14e5a987-8959-490e-9e54-31aefc3bc0b4}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_TCP_Connect
+VAR_INPUT
+	sIPAddress : T_IPv4Addr;
+	nPort : UDINT;
+	bExecute : BOOL;
+END_VAR
+VAR_OUTPUT
+
+	hSocket   : T_HSOCKET;
+	bBusy     : BOOL;
+	
+END_VAR
+VAR
+	
+    bError    : BOOL;
+    nErrId    : UDINT;
+	
+	BOOT_UP : BOOL := TRUE;
+    
+	sRemoteHost : T_IPv4Addr := '';
+    nRemotePort : UDINT;
+    nRecBytes   : UDINT;
+	
+	fbClose : FB_SocketClose;
+	fbCloseLocal : FB_SocketClose;
+	fbReceiveFrom : FB_SocketReceive;
+	fbAccept : FB_SocketAccept;
+	fbListen : FB_SocketListen;
+	
+	hLocal    : T_HSOCKET;
+	ELS: INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF BOOT_UP THEN
+	fbClose(sSrvNetId := '',
+			hSocket := hSocket,
+			bExecute := TRUE,
+			tTimeout := T#5S,
+			bBusy => bBusy,
+			bError => bError,
+			nErrId => nErrId);
+			
+	fbCloseLocal(sSrvNetId := '',
+			hSocket := hLocal,
+			bExecute := TRUE,
+			tTimeout := T#5S,
+			bBusy => bBusy,
+			bError => bError,
+			nErrId => nErrId);
+			
+	IF NOT fbClose.bBusy AND NOT fbCloseLocal.bBusy THEN
+		hSocket.handle := 0;
+		hLocal.handle := 0;
+		BOOT_UP := FALSE;
+	END_IF
+ELSIF bExecute THEN
+	bBusy := TRUE;
+	IF hLocal.handle = 0 THEN
+		fbListen(
+			sSrvNetId:= '', 
+			sLocalHost := '192.168.26.42',
+			nLocalPort := nPort,
+			bExecute:= NOT fbListen.bBusy, 
+			tTimeout:= T#100S, 
+			bBusy=> bBusy, 
+			bError=> bError, 
+			nErrId=> nErrId, 
+			hListener=> hLocal);
+	ELSIF hSocket.handle = 0 THEN
+		fbAccept(
+		sSrvNetId:= '', 
+		hListener:= hLocal, 
+		bExecute:= NOT fbAccept.bBusy, 
+		tTimeout:= T#100S, 
+		bAccepted=> , 
+		bBusy=> bBusy, 
+		bError=> bError, 
+		nErrId=> nErrId, 
+		hSocket=> hSocket);
+	ELSE
+		bBusy := FALSE;
+	END_IF
+END_IF]]></ST>
+    </Implementation>
+    <LineIds Name="FB_TCP_Connect">
+      <LineId Id="38" Count="7" />
+      <LineId Id="118" Count="0" />
+      <LineId Id="120" Count="5" />
+      <LineId Id="119" Count="0" />
+      <LineId Id="46" Count="2" />
+      <LineId Id="127" Count="0" />
+      <LineId Id="49" Count="1" />
+      <LineId Id="111" Count="0" />
+      <LineId Id="114" Count="0" />
+      <LineId Id="109" Count="0" />
+      <LineId Id="52" Count="30" />
+      <LineId Id="115" Count="2" />
+      <LineId Id="113" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

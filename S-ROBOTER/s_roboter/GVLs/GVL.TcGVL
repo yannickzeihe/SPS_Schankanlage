@@ -1,0 +1,143 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.6">
+  <GVL Name="GVL" Id="{3608f5fa-b420-4812-bf73-4f86d9bc9ab1}">
+    <Declaration><![CDATA[VAR_GLOBAL PERSISTENT
+	// Sockets (Schankanlage: UDP 28004 | Kassa: TCP 28001 | Roboter: TCP 28003)
+	hSocketKassa   : T_HSOCKET;
+	hSocketSchankanlage : T_HSOCKET;
+	hSocketRoboter : T_HSOCKET;
+	// Zähler für Mechanische Reinigung
+	nMechCleaning_Zahler : INT;			
+	nMechCleaning_ZapfKopf : INT; 
+	
+	// Buffer Getränke Data
+	nGetraenkTasteSchankanlageHold : INT;
+	nGetraenkSpalteSchankanlageHold : INT;
+	nGlasSchankanlageHold : INT;
+	nProzentSchankanlageHold : INT;
+	
+	// Zähler für die Fake-Kassa
+	nKassaCounter : INT := 0;
+	BierFassLiter : LREAL;
+	WeizenFassLiter : LREAL;
+	sBierFassLiter : STRING;
+	sWeizenFassLiter : STRING;
+END_VAR
+
+
+
+// CSV Datei für Dokumentation
+VAR_GLOBAL CONSTANT
+	MAX_CSV_ROWS 			: UDINT := 100;
+	MAX_CSV_COLUMNS 		: UDINT := 5;
+	MAX_CSV_FIELD_LENGTH	: UDINT := 100;
+END_VAR
+
+VAR_GLOBAL
+	//SYSTEM Datum Uhrzeit
+	fbGetLocalSystemTime : FB_LocalSystemTime;
+	sDateTime : STRING;
+	
+	// Fake Kasse kleinster Zähler
+	nCounterFK : INT := 0;
+	
+	// FasswechselModus;
+	bFassWechselModus : BOOL := FALSE;
+	rBestellteBier : REAL;
+	rBestellteWeizen : REAL;
+	
+	//REINIGUNGSMODUS
+	bButtonSp1 : BOOL :=FALSE;
+	bButtonSp2 : BOOL := FALSE;
+	bButtonSp3 : BOOL := FALSE;
+	bButtonWeiter : BOOL := FALSE;
+	bButton02 AT %I* : BOOL;
+	bReinigung : BOOL :=TRUE;
+	bGrundR : BOOL := FALSE;
+	bStandR : BOOL := FALSE;
+	
+	cGrundR : INT := 0; 
+	cStandR : INT := 0;
+	
+	durchlauf : INT := 0;
+	durchlauffinished : BOOL := FALSE;
+	
+	bReinigungStart : BOOL;
+	nReinigungsGetrank : INT;
+	
+	sNameReiniger : STRING; 
+	
+	sStartWrite : BOOL;
+	
+	bExitReinigung :BOOL := FALSE;
+	
+	//Timer für Reinigung & Demo Modus
+	fbTimer         : TON;
+	bStart          : BOOL := FALSE;
+	bEnde          : BOOL := FALSE;
+	tTimeSoll	   : TIME;
+	tTimeIst    	: TIME;
+	
+    tTimeSoll_V    : TIME := T#15M;
+	tTimeSoll_W    : TIME := T#3M;
+	tTimeSoll_Demo : TIME := T#3S;
+    
+    tDifference     : TIME;
+	sDifference : STRING;
+	
+	bStartTimer : BOOL:=FALSE;
+	
+	// Impulsgeber für Verrigelung
+	fbPulseO : TP;
+	bPulseStartO : BOOL := FALSE;
+	tPulseLength : TIME := T#500MS;
+	
+	fbPulseU : TP;
+	bPulseStartU : BOOL := FALSE;
+	
+	fbPulseZ : TP;
+	bPulseStartZ : BOOL := FALSE;
+	
+	// Demo Modus
+	bDEMO : BOOL := TRUE;
+	goDemoModus : BOOL := FALSE;
+	
+	// Bestellung
+	Order : ARRAY[0..12] OF INT := [13(0)];
+	
+	OrderTransfer : ARRAY[0..12] OF INT := [13(0)];
+	
+	nOrderMAX : INT := 8;
+	nOrderSUM : INT;
+	nOrderSize : INT;
+	nOrderCounter : INT := 0;
+
+	bOrderGO : BOOL := FALSE;
+	bOrderDELETE : BOOL := FALSE;
+	bOrderLock : BOOL := FALSE;
+	bCreditsGO : BOOL := FALSE;
+	
+	// Variables Gläser IN/OUT
+	nEntnahme : INT := 0;
+	Glas AT %I* : ARRAY[1..3] OF BOOL;
+	
+	// GUI
+	bRefresh : BOOL := FALSE;
+
+	nEntnahmeHold : INT;
+	nEntnahmePlatz : INT:=8;
+	Entnahme : ARRAY[0..7] OF INT := [8(0)];
+	
+	bEntnahmeGUI : BOOL := FALSE;
+	bEntnahmeGUIReset :BOOL := FALSE;
+	bEntnahmeReset_Oben :BOOL := FALSE;
+	bEntnahmeReset_Unten :BOOL := FALSE;
+	
+	EntnahmeOben_v : BOOL := FALSE;
+	EntnahmeUnten_v : BOOL := FALSE;
+	
+	bButtonConfirmMessage  : BOOL;
+	
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

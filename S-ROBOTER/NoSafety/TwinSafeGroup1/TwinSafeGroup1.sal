@@ -1,0 +1,367 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<safetyApplication Crc="2131451648" xmlns:dm0="http://schemas.microsoft.com/VisualStudio/2008/DslTools/Core" dslVersion="1.3.0.0" Id="eb64b29e-96d1-4f28-8cb2-399d65d4047e" name="" mapState="false" mapDiag="false" groupOrderId="0" passificationAllowed="false" temporaryDeactivationAllowed="false" permamentDeactivationAllowed="false" xmlid="0" analogFBOutputReplacementValues="Zero" verifyAnalogFBInputsIfStart="false" userFbId="00000000-0000-0000-0000-000000000000" xmlns="http://schemas.microsoft.com/dsltools/SafetyApplicationLanguage">
+  <networks>
+    <safetyApplicationHasNetworks Id="e3505513-711f-4a0b-9a31-329c3f1d6fbc">
+      <Network Id="e3ab9bb1-4252-4d3a-ac75-0fd108eb8f6b" name="Network1" networkName="Network1" intId="1" networkOrderId="0">
+        <functionBlocks>
+          <networkHasFunctionBlocks Id="d4c6be7d-b608-4fa9-8094-923bc7c34099">
+            <fBEstop Id="01404c81-63c1-4705-b31c-52d839c2aae5" name="FBEstop1" instanceName="FBEstop1" orderOfExecution="1" mapState="false" mapDiag="false" functionName="safeEstop" safeInputsAfterDiscError="false">
+              <inPorts>
+                <functioBlockHasInPorts Id="04d4b56d-af5f-40ec-aa4d-6ae30c3b004b">
+                  <inPort Id="6b3d5413-8c91-4e73-853b-061532ebf891" name="Restart" portName="Restart" portNum="2" objectIndex="0" varId="1" filter="3" portDataType="1" maxDeviation="0" resetTime="0" />
+                </functioBlockHasInPorts>
+                <functioBlockHasInPorts Id="5d06333e-683b-4cc3-9bad-8e2c9dcba688">
+                  <inPort Id="d6fb5ab9-6d02-4f0c-becc-d7f9238d0be5" name="EStopIn1" portName="EStopIn1" portNum="4" objectIndex="8" varId="3" filter="2" portDataType="1" channelInterface="Single-Channel Both Activated" deactivate1="Break Contact (NC)" deactivate2="Make Contact (NO)" maxDeviation="0" resetTime="0" />
+                </functioBlockHasInPorts>
+                <functioBlockHasInPorts Id="2d3a1fd7-ab2d-4eaa-a3ba-f19f76b0170d">
+                  <inPort Id="10c76609-d8ef-4fc2-877d-b285c69256f0" name="EStopIn2" portName="EStopIn2" portNum="5" objectIndex="9" varId="4" filter="2" portDataType="1" channelInterface="Both Deactivated" maxDeviation="0" resetTime="0" />
+                </functioBlockHasInPorts>
+                <functioBlockHasInPorts Id="6483a79e-c9bf-4e20-8af4-ca40e408bc5a">
+                  <inPort Id="8b9840c8-169c-42ad-8d90-0a202dd55578" name="EStopIn3" portName="EStopIn3" portNum="6" objectIndex="10" varId="5" filter="2" portDataType="1" channelInterface="Both Deactivated" maxDeviation="0" resetTime="0" />
+                </functioBlockHasInPorts>
+                <functioBlockHasInPorts Id="2dccc5c8-ef61-41a8-8769-7132702d77a5">
+                  <inPort Id="b2116709-bbb7-415d-a2d1-37363048300f" name="EStopIn4" portName="EStopIn4" portNum="7" objectIndex="11" varId="6" filter="2" portDataType="1" channelInterface="Both Deactivated" maxDeviation="0" resetTime="0" />
+                </functioBlockHasInPorts>
+                <functioBlockHasInPorts Id="ba6eb162-9cc7-42b1-93ab-163744c4e7d3">
+                  <inPort Id="a38941a6-bb21-4f7e-ac7f-8a53e3431730" name="EStopIn5" portName="EStopIn5" portNum="8" objectIndex="12" varId="7" filter="2" portDataType="1" channelInterface="Both Deactivated" maxDeviation="0" resetTime="0" />
+                </functioBlockHasInPorts>
+                <functioBlockHasInPorts Id="769f5579-2162-45ac-aaae-9005cef28e90">
+                  <inPort Id="b553ca0d-2cf1-417a-9e3f-c59c18a027f0" name="EStopIn6" portName="EStopIn6" portNum="9" objectIndex="13" varId="8" filter="2" portDataType="1" channelInterface="Both Deactivated" maxDeviation="0" resetTime="0" />
+                </functioBlockHasInPorts>
+                <functioBlockHasInPorts Id="6759adfa-a4c6-4c85-b476-35fa05adcb72">
+                  <inPort Id="40b7b998-3db7-43e2-9f84-19c5f8540f46" name="EStopIn7" portName="EStopIn7" portNum="10" objectIndex="14" varId="9" filter="2" portDataType="1" channelInterface="Both Deactivated" maxDeviation="0" resetTime="0" />
+                </functioBlockHasInPorts>
+                <functioBlockHasInPorts Id="6e7991c0-85fb-4b09-b5e3-d5688536adaa">
+                  <inPort Id="a57da989-2ecb-4a18-b812-cb1b4765bbe7" name="EStopIn8" portName="EStopIn8" portNum="11" objectIndex="15" varId="10" filter="2" portDataType="1" channelInterface="Both Deactivated" maxDeviation="0" resetTime="0" />
+                </functioBlockHasInPorts>
+                <functioBlockHasInPorts Id="66b12f6d-e8f9-4895-bb56-94d6fd09246d">
+                  <inPort Id="56cdc7e6-61c6-49a4-a39c-603456f98e2c" name="EDM1" portName="EDM1" portNum="13" objectIndex="1" varId="12" filter="3" portDataType="1" maxDeviation="0" resetTime="0" />
+                </functioBlockHasInPorts>
+                <functioBlockHasInPorts Id="3deb31b9-8547-45fa-ac92-747482b02781">
+                  <inPort Id="fe757540-4df3-4123-b809-f587bfd75425" name="EDM2" portName="EDM2" portNum="14" objectIndex="2" varId="13" filter="3" portDataType="1" maxDeviation="0" resetTime="0" />
+                </functioBlockHasInPorts>
+              </inPorts>
+              <outPorts>
+                <functionBlockHasOutPorts Id="12480a3a-b655-4bd8-bcb8-df4e61a8c57a">
+                  <outPort Id="cb86c089-d96b-458c-b6ce-a30d56575b37" name="Error" portName="Error" portNum="4" objectIndex="0" varId="16" filter="7" portDataType="1" replacementValue="0" />
+                </functionBlockHasOutPorts>
+                <functionBlockHasOutPorts Id="b059c074-23a0-443c-a486-97bd2ccc89bf">
+                  <outPort Id="9ccef255-4a8e-4c17-adf1-67c02893b3df" name="EStopOut" portName="EStopOut" portNum="11" objectIndex="1" varId="23" filter="7" portDataType="1" replacementValue="0" />
+                </functionBlockHasOutPorts>
+                <functionBlockHasOutPorts Id="6dcce57e-62cf-45c3-9db7-6f99b40604a1">
+                  <outPort Id="9042ec42-afb3-40d3-93f1-1469fb676912" name="EStopDelOut" portName="EStopDelOut" portNum="12" objectIndex="2" varId="26" filter="7" portDataType="1" replacementValue="0">
+                    <targetFunctionBlockPorts>
+                      <wiredLink Id="370c79c2-7735-4087-ac70-e08cc4aac411">
+                        <inPortMoniker name="//Network1/FBEdm1/Mon1" />
+                      </wiredLink>
+                    </targetFunctionBlockPorts>
+                  </outPort>
+                </functionBlockHasOutPorts>
+              </outPorts>
+              <parameterPorts>
+                <functionBlockHasParamPorts Id="3bf9888c-c813-4456-82ca-be68a38fbacd">
+                  <parameterPort Id="9213dd8a-9ea5-4187-81fe-7dda50172cd4" name="Delay Time (ms)" portName="Delay Time (ms)" portNum="8" objectIndex="0" varId="0" filter="0" portDataType="0" timing="1250" userFbPortName="Delay Time (ms)" useInUserFb="false" />
+                </functionBlockHasParamPorts>
+              </parameterPorts>
+            </fBEstop>
+          </networkHasFunctionBlocks>
+          <networkHasFunctionBlocks Id="bc5fadf4-8387-4b4b-b796-2014a6a420d8">
+            <fBEdm Id="28cd21b3-eec3-46a4-8818-22e6c53f276e" name="FBEdm1" instanceName="FBEdm1" orderOfExecution="2" mapState="false" mapDiag="false" functionName="safeEdm">
+              <inPorts>
+                <functioBlockHasInPorts Id="ae4c3263-fdba-4406-b4f6-54bf866f9126">
+                  <inPort Id="563ee8f2-18b4-4f0f-b8bd-450b609bb002" name="Mon1" portName="Mon1" portNum="5" objectIndex="8" varId="1" filter="3" portDataType="1" channelInterface="Single-Channel Both Activated" deactivate1="Break Contact (NC)" deactivate2="Break Contact (NC)" maxDeviation="0" resetTime="0" />
+                </functioBlockHasInPorts>
+                <functioBlockHasInPorts Id="740ae17a-6def-4960-b526-7b892a9e65c4">
+                  <inPort Id="ac4d4001-2bcf-473c-ba3d-aac1d614fcb5" name="Mon2" portName="Mon2" portNum="6" objectIndex="9" varId="2" filter="3" portDataType="1" channelInterface="Single-Channel Both Activated" deactivate1="Break Contact (NC)" deactivate2="Break Contact (NC)" maxDeviation="0" resetTime="0" />
+                </functioBlockHasInPorts>
+              </inPorts>
+              <outPorts>
+                <functionBlockHasOutPorts Id="74ac100b-06eb-4ee6-993a-4e475a89cdf3">
+                  <outPort Id="cd0acea2-4e29-4014-9826-8ab432c806fc" name="Error" portName="Error" portNum="2" objectIndex="0" varId="3" filter="7" portDataType="1" replacementValue="0" />
+                </functionBlockHasOutPorts>
+              </outPorts>
+              <parameterPorts>
+                <functionBlockHasParamPorts Id="c5188aa0-985b-41dc-bc35-1c6816e4bef2">
+                  <parameterPort Id="c788e8e7-532e-4670-a79f-cac72cbf0bf3" name="Switch On Monitoring (ms)" portName="Switch On Monitoring (ms)" portNum="5" objectIndex="0" varId="0" filter="0" portDataType="0" timing="3000" userFbPortName="Switch On Monitoring (ms)" useInUserFb="false" />
+                </functionBlockHasParamPorts>
+                <functionBlockHasParamPorts Id="39698906-a6ff-482b-bcc2-cb817e0c045a">
+                  <parameterPort Id="54fb022c-1bc3-468b-866d-83462913e647" name="Switch Off Monitoring (ms)" portName="Switch Off Monitoring (ms)" portNum="6" objectIndex="0" varId="0" filter="0" portDataType="0" timing="3000" userFbPortName="Switch Off Monitoring (ms)" useInUserFb="false" />
+                </functionBlockHasParamPorts>
+              </parameterPorts>
+            </fBEdm>
+          </networkHasFunctionBlocks>
+        </functionBlocks>
+      </Network>
+    </safetyApplicationHasNetworks>
+  </networks>
+  <twinSAFEGroupAliasPorts>
+    <safetyApplicationHasTwinSAFEGroupAliasPort Id="c94a2adc-0881-4238-9c1d-e7ac6378f6dc">
+      <twinSAFEGroupAliasPort Id="c4278002-14fe-41ad-9730-9ecd40c38024" name="RunStop" sdsId="0" channelId="0" portName="RunStop" functionId="0" />
+    </safetyApplicationHasTwinSAFEGroupAliasPort>
+    <safetyApplicationHasTwinSAFEGroupAliasPort Id="5714d35a-e3eb-4459-a740-609b1a29ee95">
+      <twinSAFEGroupAliasPort Id="50c69cdc-4aed-491f-988b-0c920c7210f2" name="ErrAck" sdsId="0" channelId="0" portName="ErrAck" functionId="0" />
+    </safetyApplicationHasTwinSAFEGroupAliasPort>
+    <safetyApplicationHasTwinSAFEGroupAliasPort Id="f56f18e7-4997-44f1-a37f-6e2616c9cdd0">
+      <twinSAFEGroupAliasPort Id="2c89cb12-857e-4431-9871-0526b52d914c" name="ModuleFault" sdsId="0" channelId="0" portName="ModuleFault" functionId="0" />
+    </safetyApplicationHasTwinSAFEGroupAliasPort>
+    <safetyApplicationHasTwinSAFEGroupAliasPort Id="9322835a-177e-40bf-ad58-68d335d6c79e">
+      <twinSAFEGroupAliasPort Id="d0a98860-cb7b-4f36-9e1a-27a6be842d53" name="FbErr" sdsId="0" channelId="0" portName="FbErr" functionId="0" />
+    </safetyApplicationHasTwinSAFEGroupAliasPort>
+    <safetyApplicationHasTwinSAFEGroupAliasPort Id="f2812dcd-90cf-4f68-a6e7-b3eda0895c4c">
+      <twinSAFEGroupAliasPort Id="14d3438d-b1ae-47e1-8c0d-674d1bd97890" name="ComErr" sdsId="0" channelId="0" portName="ComErr" functionId="0" />
+    </safetyApplicationHasTwinSAFEGroupAliasPort>
+    <safetyApplicationHasTwinSAFEGroupAliasPort Id="519e1c4d-1ebe-40e1-be93-0a7f04cb999f">
+      <twinSAFEGroupAliasPort Id="99b1e50c-f332-431e-b3c9-f52658d17ddc" name="OutErr" sdsId="0" channelId="0" portName="OutErr" functionId="0" />
+    </safetyApplicationHasTwinSAFEGroupAliasPort>
+    <safetyApplicationHasTwinSAFEGroupAliasPort Id="b27907b8-0402-4700-8666-8a0844ccc12e">
+      <twinSAFEGroupAliasPort Id="d8b0631e-3973-4b8a-a514-80bae187d883" name="OtherErr" sdsId="0" channelId="0" portName="OtherErr" functionId="0" />
+    </safetyApplicationHasTwinSAFEGroupAliasPort>
+    <safetyApplicationHasTwinSAFEGroupAliasPort Id="2e1e374a-c5d8-48fd-96f6-dd14f1f9258d">
+      <twinSAFEGroupAliasPort Id="5dbcbdc9-aade-4913-bc63-172fe01e364b" name="ComStartup" sdsId="0" channelId="0" portName="ComStartup" functionId="0" />
+    </safetyApplicationHasTwinSAFEGroupAliasPort>
+    <safetyApplicationHasTwinSAFEGroupAliasPort Id="232add88-1892-4f3f-9737-a7be0671763c">
+      <twinSAFEGroupAliasPort Id="245ce972-85bc-4696-89ff-a2e12fd52061" name="FbDeactive" sdsId="0" channelId="0" portName="FbDeactive" functionId="0" />
+    </safetyApplicationHasTwinSAFEGroupAliasPort>
+    <safetyApplicationHasTwinSAFEGroupAliasPort Id="9b4773ad-6771-43c3-bff5-e40117ac29f1">
+      <twinSAFEGroupAliasPort Id="e087d167-4157-475f-8e79-690d1e9a5ecd" name="FbRun" sdsId="0" channelId="0" portName="FbRun" functionId="0" />
+    </safetyApplicationHasTwinSAFEGroupAliasPort>
+    <safetyApplicationHasTwinSAFEGroupAliasPort Id="718311a1-6bda-49ea-9d0b-43fa6c9b0b93">
+      <twinSAFEGroupAliasPort Id="76d34547-672c-4add-bccd-12d06895008f" name="InRun" sdsId="0" channelId="0" portName="InRun" functionId="0" />
+    </safetyApplicationHasTwinSAFEGroupAliasPort>
+  </twinSAFEGroupAliasPorts>
+  <variables>
+    <safetyApplicationHasVariables Id="ef82f9e4-8a3b-4f61-a18b-62782b032c74">
+      <variable Id="f1eb0c0d-d2f0-4229-991d-2d46d253b291" name="GroupPort_ErrAck" isLocal="false">
+        <sourceUsages>
+          <variableHasSourceUsages Id="7d9c887a-95f3-4860-89f3-a125cd0bdd4e">
+            <variableUsages Id="b7d4b456-d502-4a5d-a9d1-2762c981408a">
+              <usages>
+                <variableUsagesHasUsages Id="8408942c-c74c-495b-b4c5-54ba32e4e950">
+                  <aliasDeviceIoUsage Id="0f13adfc-3324-4820-aa97-c81dd75a853a" sdsId="1" channelId="1" functionId="1131179973" />
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasSourceUsages>
+        </sourceUsages>
+        <targetUsages>
+          <variableHasTargetUsages Id="b020e977-b115-4187-95db-ccad0f70a487">
+            <variableUsages Id="2da2dd56-6525-4fd1-ae70-28244199ff08">
+              <usages>
+                <variableUsagesHasUsages Id="497dce0f-3421-4386-83f3-f504294bc8ab">
+                  <groupPortUsage Id="0dd83880-0342-4ddb-b3e1-0fdfa2257c31">
+                    <twinSAFEGroupAliasPort>
+                      <groupPortUsageReferencesTwinSAFEGroupAliasPort Id="1dc283e5-54e6-4eeb-860f-40b1308a9cf4">
+                        <twinSAFEGroupAliasPortMoniker name="//ErrAck" />
+                      </groupPortUsageReferencesTwinSAFEGroupAliasPort>
+                    </twinSAFEGroupAliasPort>
+                  </groupPortUsage>
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasTargetUsages>
+        </targetUsages>
+      </variable>
+    </safetyApplicationHasVariables>
+    <safetyApplicationHasVariables Id="c7842856-b490-4aa2-9f7a-332ff8d2083d">
+      <variable Id="2309d455-860c-420e-9d7e-9fd43217f53a" name="S_Reset" isLocal="false">
+        <sourceUsages>
+          <variableHasSourceUsages Id="f3c8ee6e-7391-4708-a77d-90298a5018a4">
+            <variableUsages Id="b079f19c-6334-452b-bfb2-68091f41c011">
+              <usages>
+                <variableUsagesHasUsages Id="78611a35-0c5c-464f-9803-639aa64298dd">
+                  <aliasDeviceIoUsage Id="6a0dc0ee-ea22-42cf-9c1f-b5be98926740" sdsId="1" channelId="1" functionId="1131179973" />
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasSourceUsages>
+        </sourceUsages>
+        <targetUsages>
+          <variableHasTargetUsages Id="d8c35386-b346-4ba3-ad00-bbea6106bc32">
+            <variableUsages Id="e0eddd17-7a50-4a5f-9781-da103f8be001">
+              <usages>
+                <variableUsagesHasUsages Id="4850f7f1-e769-4d98-a7ba-2dc6c93f2426">
+                  <fbPortUsage Id="97c507c2-d231-4c52-a46e-4d84746aebdc">
+                    <functionBlockPort>
+                      <fbPortUsageReferencesFunctionBlockPort Id="108cfe4e-2ce3-4de2-b0cc-9ef28b09067b">
+                        <inPortMoniker name="//Network1/FBEstop1/Restart" />
+                      </fbPortUsageReferencesFunctionBlockPort>
+                    </functionBlockPort>
+                  </fbPortUsage>
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasTargetUsages>
+        </targetUsages>
+      </variable>
+    </safetyApplicationHasVariables>
+    <safetyApplicationHasVariables Id="6649714e-bec0-499b-ab14-3a3bb351d940">
+      <variable Id="6c0be64f-2fca-4f20-858a-74cd60a617a3" name="S30_Ch1" isLocal="false">
+        <sourceUsages>
+          <variableHasSourceUsages Id="98bc0a73-a02f-40b9-8bb3-26eddfbe9897">
+            <variableUsages Id="98cd43e6-9a58-4782-96fc-090fd7e94150">
+              <usages>
+                <variableUsagesHasUsages Id="a2b3ff6b-2b68-4c91-a056-104c0d6c2c01">
+                  <aliasDeviceIoUsage Id="74dad326-32f0-4403-9438-0769e675ae82" sdsId="2" channelId="4" functionId="1611727617" />
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasSourceUsages>
+        </sourceUsages>
+        <targetUsages>
+          <variableHasTargetUsages Id="645c1753-7520-4d3f-ae0d-c9c9e8facd7a">
+            <variableUsages Id="d153c485-b3c4-4d2d-9c1c-b379f5198c94">
+              <usages>
+                <variableUsagesHasUsages Id="74ac004e-48a9-4850-a97b-b6cff47f58db">
+                  <fbPortUsage Id="77b54391-2944-4806-ba0b-240cb4d73912">
+                    <functionBlockPort>
+                      <fbPortUsageReferencesFunctionBlockPort Id="e9628303-708d-456d-97cf-bac0d2dbec55">
+                        <inPortMoniker name="//Network1/FBEstop1/EStopIn1" />
+                      </fbPortUsageReferencesFunctionBlockPort>
+                    </functionBlockPort>
+                  </fbPortUsage>
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasTargetUsages>
+        </targetUsages>
+      </variable>
+    </safetyApplicationHasVariables>
+    <safetyApplicationHasVariables Id="9069dddb-2bbd-4354-8db0-e4e08de4c61b">
+      <variable Id="fadef5f7-016a-48d0-bfad-b5dbbd425a0d" name="S30_Ch2" isLocal="false">
+        <sourceUsages>
+          <variableHasSourceUsages Id="43f6bc85-9439-46f2-a34c-dc00599aa209">
+            <variableUsages Id="41869e7d-0094-4c68-bcbe-958d091675c1">
+              <usages>
+                <variableUsagesHasUsages Id="56581013-dc3c-457a-b168-ac7e3623996f">
+                  <aliasDeviceIoUsage Id="9a7961da-3c8f-421c-9977-883359389a79" sdsId="2" channelId="5" functionId="1611727873" />
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasSourceUsages>
+        </sourceUsages>
+        <targetUsages>
+          <variableHasTargetUsages Id="0f4d4078-0ad4-45f9-bbe1-0ef84ca64747">
+            <variableUsages Id="c6662245-3cef-45eb-85fb-4d05cad8a88d">
+              <usages>
+                <variableUsagesHasUsages Id="560f3682-58a9-4030-8e60-76f2969c3db7">
+                  <fbPortUsage Id="94319c4b-ee29-4227-8538-58585577d209">
+                    <functionBlockPort>
+                      <fbPortUsageReferencesFunctionBlockPort Id="468fbddd-09ba-4d1e-8da6-1ec03b54726a">
+                        <inPortMoniker name="//Network1/FBEstop1/EStopIn2" />
+                      </fbPortUsageReferencesFunctionBlockPort>
+                    </functionBlockPort>
+                  </fbPortUsage>
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasTargetUsages>
+        </targetUsages>
+      </variable>
+    </safetyApplicationHasVariables>
+    <safetyApplicationHasVariables Id="0c63427c-474b-4043-bfd1-f146e7ca7bcb">
+      <variable Id="c50114c2-5478-4e73-9026-988c2ff25491" name="NC_Enable" isLocal="false">
+        <sourceUsages>
+          <variableHasSourceUsages Id="42349412-1e0d-43fd-a903-ec2d7e4fee73">
+            <variableUsages Id="0cbc663f-73bd-4d61-88f0-11bdbe98bcaf">
+              <usages>
+                <variableUsagesHasUsages Id="213366b8-d750-4eb1-9c99-29cab4e81a6b">
+                  <fbPortUsage Id="8026c56c-d8c9-4620-ab51-f74bc7771e8e">
+                    <functionBlockPort>
+                      <fbPortUsageReferencesFunctionBlockPort Id="659eb7de-1e7b-4163-9587-95db979dacd7">
+                        <outPortMoniker name="//Network1/FBEstop1/EStopOut" />
+                      </fbPortUsageReferencesFunctionBlockPort>
+                    </functionBlockPort>
+                  </fbPortUsage>
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasSourceUsages>
+        </sourceUsages>
+        <targetUsages>
+          <variableHasTargetUsages Id="5ba512a9-58a5-44fb-98eb-10f39c4ad1f2">
+            <variableUsages Id="69196a43-efe2-4c28-be6b-55e1d65194b4">
+              <usages>
+                <variableUsagesHasUsages Id="34a90933-871e-45bf-8f3e-3424d7659854">
+                  <aliasDeviceIoUsage Id="669a026b-98f5-4fd2-8ed8-2987ddad523b" sdsId="3" channelId="1" functionId="1131179972" />
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasTargetUsages>
+        </targetUsages>
+      </variable>
+    </safetyApplicationHasVariables>
+    <safetyApplicationHasVariables Id="e2cf3fa1-b9c1-48b2-83fe-4c169f0ebef9">
+      <variable Id="007a9bf3-3b05-4a87-8809-535c90b161fc" name="STO" isLocal="false">
+        <sourceUsages>
+          <variableHasSourceUsages Id="0fd64a25-d10d-4d38-9f52-4a8bb0869afd">
+            <variableUsages Id="8540733b-1af9-4d42-adfa-6977815ca7be">
+              <usages>
+                <variableUsagesHasUsages Id="9dedd5a9-e5d7-4805-bf82-51539369e2dd">
+                  <fbPortUsage Id="8966a92b-bd99-4ba3-889a-24dccff421d2">
+                    <functionBlockPort>
+                      <fbPortUsageReferencesFunctionBlockPort Id="0c00a775-9b9b-40d4-9cae-4383338b09bf">
+                        <outPortMoniker name="//Network1/FBEstop1/EStopDelOut" />
+                      </fbPortUsageReferencesFunctionBlockPort>
+                    </functionBlockPort>
+                  </fbPortUsage>
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasSourceUsages>
+        </sourceUsages>
+        <targetUsages>
+          <variableHasTargetUsages Id="e4a56047-4617-4fc6-b264-ef5fddd86e91">
+            <variableUsages Id="a0add662-5453-4ae6-add7-e26b5a57fb15">
+              <usages>
+                <variableUsagesHasUsages Id="b9230b8a-5d03-4947-a9d5-1014e3e5c30f">
+                  <aliasDeviceIoUsage Id="98849c23-b0d8-4689-93e3-cb246f4d6af9" sdsId="2" channelId="1" functionId="1879113985" />
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasTargetUsages>
+        </targetUsages>
+      </variable>
+    </safetyApplicationHasVariables>
+    <safetyApplicationHasVariables Id="f63b24f8-3cbc-4a88-9349-8e5eabe0ffce">
+      <variable Id="30206c5e-acda-4880-8e04-dccff692b784" name="EDM" isLocal="false">
+        <sourceUsages>
+          <variableHasSourceUsages Id="f427e117-6e29-4723-b6ca-a61e0694fa6f">
+            <variableUsages Id="3eb5e533-13ae-40bc-9d57-2d3837db0f5d">
+              <usages>
+                <variableUsagesHasUsages Id="93451c08-f69b-41dd-96c6-da807a31bdce">
+                  <aliasDeviceIoUsage Id="2e20768d-00ed-4ee3-b881-88113e1cdbfe" sdsId="4" channelId="1" functionId="1131179973" />
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasSourceUsages>
+        </sourceUsages>
+        <targetUsages>
+          <variableHasTargetUsages Id="77026b2b-d630-4bf5-832f-cb7f1b80c10d">
+            <variableUsages Id="2fb87311-1ee0-474e-ab74-af280475b728">
+              <usages>
+                <variableUsagesHasUsages Id="f6d4c24e-09ee-443f-9ec9-fa464a6fd361">
+                  <fbPortUsage Id="b4d01806-753b-44a4-8413-f8c360407492">
+                    <functionBlockPort>
+                      <fbPortUsageReferencesFunctionBlockPort Id="38bfe645-1d90-420c-9946-989d0bfde0bd">
+                        <inPortMoniker name="//Network1/FBEdm1/Mon2" />
+                      </fbPortUsageReferencesFunctionBlockPort>
+                    </functionBlockPort>
+                  </fbPortUsage>
+                </variableUsagesHasUsages>
+                <variableUsagesHasUsages Id="71d76ff5-1cd4-4c55-bf78-49b188cd1cb3">
+                  <fbPortUsage Id="e458f63e-30be-4e28-a370-ab384a4edd37">
+                    <functionBlockPort>
+                      <fbPortUsageReferencesFunctionBlockPort Id="08145c1d-9b82-4f24-aaff-89991ebb850b">
+                        <inPortMoniker name="//Network1/FBEstop1/EDM1" />
+                      </fbPortUsageReferencesFunctionBlockPort>
+                    </functionBlockPort>
+                  </fbPortUsage>
+                </variableUsagesHasUsages>
+              </usages>
+            </variableUsages>
+          </variableHasTargetUsages>
+        </targetUsages>
+      </variable>
+    </safetyApplicationHasVariables>
+  </variables>
+</safetyApplication>

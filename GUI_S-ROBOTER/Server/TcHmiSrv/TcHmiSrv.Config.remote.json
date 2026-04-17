@@ -1,0 +1,15 @@
+{
+    "CERTIFICATEEXPIRATION": "P365D",
+    "REQUIREAUTH": 2,
+    "VIRTUALDIRECTORIES": {
+        "/": "C:\\Users\\aziza\\Documents\\MCI\\BA\\S-ROBOTER\\S-ROBOTER_11.03_Reinigung\\GUI_S-ROBOTER",
+        "/Beckhoff.TwinCAT.HMI.Controls": "C:\\Users\\aziza\\Documents\\MCI\\BA\\S-ROBOTER\\S-ROBOTER_11.03_Reinigung\\Packages\\Beckhoff.TwinCAT.HMI.Controls.12.742.5\\runtimes\\native1.12-tchmi",
+        "/Beckhoff.TwinCAT.HMI.EventLogger": "C:\\Users\\aziza\\Documents\\MCI\\BA\\S-ROBOTER\\S-ROBOTER_11.03_Reinigung\\Packages\\Beckhoff.TwinCAT.HMI.EventLogger.12.742.5",
+        "/Beckhoff.TwinCAT.HMI.Functions": "C:\\Users\\aziza\\Documents\\MCI\\BA\\S-ROBOTER\\S-ROBOTER_11.03_Reinigung\\Packages\\Beckhoff.TwinCAT.HMI.Functions.12.742.5\\runtimes\\native1.12-tchmi",
+        "/Beckhoff.TwinCAT.HMI.RecipeManagement": "C:\\Users\\aziza\\Documents\\MCI\\BA\\S-ROBOTER\\S-ROBOTER_11.03_Reinigung\\Packages\\Beckhoff.TwinCAT.HMI.RecipeManagement.12.742.5",
+        "/Beckhoff.TwinCAT.HMI.SqliteHistorize": "C:\\Users\\aziza\\Documents\\MCI\\BA\\S-ROBOTER\\S-ROBOTER_11.03_Reinigung\\Packages\\Beckhoff.TwinCAT.HMI.SqliteHistorize.12.742.5",
+        "/bin": "C:\\Users\\aziza\\Documents\\MCI\\BA\\S-ROBOTER\\S-ROBOTER_11.03_Reinigung\\GUI_S-ROBOTER\\bin\\",
+        "/bin/framework": "C:\\Users\\aziza\\Documents\\MCI\\BA\\S-ROBOTER\\S-ROBOTER_11.03_Reinigung\\GUI_S-ROBOTER\\bin\\framework",
+        "/framework": "C:\\Users\\aziza\\Documents\\MCI\\BA\\S-ROBOTER\\S-ROBOTER_11.03_Reinigung\\Packages\\Beckhoff.TwinCAT.HMI.Framework.12.742.5\\runtimes\\native1.12-tchmi"
+    }
+}

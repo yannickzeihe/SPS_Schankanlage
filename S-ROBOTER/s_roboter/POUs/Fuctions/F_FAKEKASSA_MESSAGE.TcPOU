@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.3">
+  <POU Name="F_FAKEKASSA_MESSAGE" Id="{f4b06236-304f-4809-a806-554f7968f7b9}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION F_FAKEKASSA_MESSAGE : STRING
+VAR_INPUT
+	nKellner : INT;
+	sCredit : STRING;
+	sSign : STRING;
+	nGetraenkeAnzahl : INT;
+	nCounter : INT;
+END_VAR
+VAR
+	// Data Strings
+	sData : STRING;
+	sChecksum : STRING;
+	
+	// Checksum Berechnung
+	nDataBuffer : BYTE := 0;
+	
+	i : INT;
+	
+	// ASCII Strings
+	sSTX : STRING := '$02';
+	sETX : STRING := '$03';
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[sData := CONCAT('b',
+		 CONCAT(F_INT_LENGTH_TO_STRING(nKellner, 3), 
+		 CONCAT(sCredit,
+		 CONCAT(sSign,
+		 CONCAT(F_INT_LENGTH_TO_STRING(nGetraenkeAnzahl, 5), F_INT_LENGTH_TO_STRING(nCounter, 4))))));
+
+nDataBuffer := 0;
+
+FOR i := 1 TO 18 BY 1 DO
+	nDataBuffer := nDataBuffer XOR F_ToASC(MID(sData, 1, i));
+END_FOR
+
+nDataBuffer := nDataBuffer XOR 16#03;
+
+sChecksum := F_ToCHR(nDataBuffer);
+
+F_FAKEKASSA_MESSAGE := CONCAT(sSTX,
+					   CONCAT(sData,
+					   CONCAT(sETX, sChecksum)));]]></ST>
+    </Implementation>
+    <LineIds Name="F_FAKEKASSA_MESSAGE">
+      <LineId Id="58" Count="4" />
+      <LineId Id="134" Count="0" />
+      <LineId Id="57" Count="0" />
+      <LineId Id="138" Count="0" />
+      <LineId Id="49" Count="0" />
+      <LineId Id="53" Count="1" />
+      <LineId Id="135" Count="0" />
+      <LineId Id="50" Count="0" />
+      <LineId Id="136" Count="0" />
+      <LineId Id="35" Count="0" />
+      <LineId Id="83" Count="0" />
+      <LineId Id="15" Count="0" />
+      <LineId Id="37" Count="0" />
+      <LineId Id="109" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

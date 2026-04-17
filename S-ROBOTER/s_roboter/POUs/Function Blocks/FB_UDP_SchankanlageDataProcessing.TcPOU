@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.3">
+  <POU Name="FB_UDP_SchankanlageDataProcessing" Id="{dc3074cb-c79b-40e3-baf0-a6d426a2e718}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_UDP_SchankanlageDataProcessing
+VAR_INPUT
+	sInput : STRING;
+END_VAR
+VAR_OUTPUT
+	sMessageType : STRING;
+	bToggle : BOOL;
+	nGetraenkSpalte : INT;
+	nGetraenkTaste : INT;
+	nGlas : INT;
+	nProzent : INT;
+END_VAR
+VAR
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF sInput <> '' THEN
+	sMessageType := LEFT(sInput, 1);
+	
+	bToggle := INT_TO_BOOL(STRING_TO_INT(MID(sInput, 1, 2)));
+	
+	nGetraenkSpalte := STRING_TO_INT(MID(sInput, 2, 3));
+	nGetraenkTaste := STRING_TO_INT(MID(sInput, 2, 5));
+	nGlas := STRING_TO_INT(MID(sInput, 2, 7));
+	
+	IF sMessageType = 'p' THEN
+		nProzent := STRING_TO_INT(RIGHT(sInput, 3));
+	END_IF
+ELSE
+	sMessageType := '';
+	bToggle := FALSE;
+	nGetraenkTaste := 0;
+	nGetraenkSpalte := 0;
+	nGlas := 0;
+	nProzent := 0;
+END_IF
+
+]]></ST>
+    </Implementation>
+    <LineIds Name="FB_UDP_SchankanlageDataProcessing">
+      <LineId Id="60" Count="0" />
+      <LineId Id="9" Count="0" />
+      <LineId Id="29" Count="0" />
+      <LineId Id="17" Count="0" />
+      <LineId Id="30" Count="0" />
+      <LineId Id="18" Count="0" />
+      <LineId Id="59" Count="0" />
+      <LineId Id="24" Count="0" />
+      <LineId Id="26" Count="0" />
+      <LineId Id="25" Count="0" />
+      <LineId Id="27" Count="1" />
+      <LineId Id="61" Count="0" />
+      <LineId Id="64" Count="4" />
+      <LineId Id="62" Count="1" />
+      <LineId Id="83" Count="0" />
+      <LineId Id="44" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

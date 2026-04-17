@@ -1,0 +1,81 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.6">
+  <POU Name="FB_UDP_Receive" Id="{bd65b65b-d18e-4b88-afae-f6f4e0e9cf4b}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_UDP_Receive
+VAR_INPUT
+	sIPAddress : T_IPv4Addr;
+	nPort : UDINT;
+END_VAR
+VAR_OUTPUT
+	sOutput : STRING;
+
+	hSocket   : T_HSOCKET;
+	
+END_VAR
+VAR
+	bBusy     : BOOL;
+    bError    : BOOL;
+    nErrId    : UDINT;
+	
+	BOOT_UP : BOOL := TRUE;
+    
+	sRemoteHost : T_IPv4Addr := '';
+    nRemotePort : UDINT;
+    nRecBytes   : UDINT;
+	
+	fbCreate : FB_SocketUdpCreate;
+	fbClose : FB_SocketClose;
+	fbReceiveFrom : FB_SocketUdpReceiveFrom;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF BOOT_UP THEN
+	fbClose(sSrvNetId := '',
+			hSocket := hSocket,
+			bExecute := TRUE,
+			tTimeout := T#5S,
+			bBusy => bBusy,
+			bError => bError,
+			nErrId => nErrId);
+			
+	IF NOT fbClose.bBusy THEN
+		hSocket.handle := 0;
+		BOOT_UP := FALSE;
+	END_IF
+ELSIF hSocket.handle = 0 THEN
+	fbCreate(sSrvNetId := '',
+			 sLocalHost := '192.168.26.42',
+			 nLocalPort := nPort,
+			 bExecute := NOT fbCreate.bBusy,
+			 tTimeout := T#5S,
+			 bBusy => bBusy,
+			 bError => bError,
+			 nErrId => nErrId,
+			 hSocket => hSocket);
+ELSE
+	fbReceiveFrom(sSrvNetId := '',
+				  hSocket := hSocket,
+				  cbLen := TCPADS_MAXUDP_BUFFSIZE,
+				  pDest := ADR(sOutput),
+				  bExecute  := NOT fbReceiveFrom.bBusy,
+				  tTimeout := T#5S,
+				  bBusy => bBusy,
+				  bError => bError,
+				  nErrId => nErrId,
+				  sRemoteHost => sRemoteHost,
+				  nRemotePort => nRemotePort,
+				  nRecBytes => nRecBytes);
+				  
+	sOutput := LEFT(sOutput, UDINT_TO_INT(nRecBytes));
+END_IF]]></ST>
+    </Implementation>
+    <LineIds Name="FB_UDP_Receive">
+      <LineId Id="176" Count="7" />
+      <LineId Id="212" Count="0" />
+      <LineId Id="184" Count="26" />
+      <LineId Id="213" Count="0" />
+      <LineId Id="211" Count="0" />
+      <LineId Id="38" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>
