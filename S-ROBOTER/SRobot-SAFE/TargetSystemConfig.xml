@@ -1,18 +1,18 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TargetSystemConfig Crc="3473083959" Version="1.5">
+<TargetSystemConfig Crc="3186659816" Version="1.5">
   <TargetSystemType>HSafetyPLC</TargetSystemType>
   <TargetSystemSubType>EL2911</TargetSystemSubType>
   <IsExternalDevice>false</IsExternalDevice>
   <TargetSystemObjectId>50462728</TargetSystemObjectId>
   <TargetSystemObjectName>Klemme 8 (EL2911)</TargetSystemObjectName>
-  <SoftwareVersion />
-  <SerialNumber />
-  <ProjectCRC>4763</ProjectCRC>
+  <SoftwareVersion>01 (V01.01)     </SoftwareVersion>
+  <SerialNumber>2188523</SerialNumber>
+  <ProjectCRC>1690</ProjectCRC>
   <MapProjectCRC>false</MapProjectCRC>
   <MapSerialNumber>false</MapSerialNumber>
   <VersionNumber>1</VersionNumber>
   <FSOEAddress>5</FSOEAddress>
-  <DipSwitch />
+  <DipSwitch>5</DipSwitch>
   <AmsNetID>192.168.26.42.4.1</AmsNetID>
   <AmsPort>1008</AmsPort>
   <ConnectionInfoDataConfigOld>false</ConnectionInfoDataConfigOld>
