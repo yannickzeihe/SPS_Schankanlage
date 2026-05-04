@@ -10,7 +10,7 @@
     <HmiVerboseLevel>4</HmiVerboseLevel>
     <HmiVersion>1.0.0.0</HmiVersion>
     <Name>GUI_S-ROBOTER</Name>
-    <HmiCommunicationRouterPort>10136</HmiCommunicationRouterPort>
+    <HmiCommunicationRouterPort>10135</HmiCommunicationRouterPort>
     <HmiCommunicationServerPort>3004</HmiCommunicationServerPort>
     <HmiInitial>1.10.1336.404</HmiInitial>
     <HmiRecent>1.12.762.56</HmiRecent>

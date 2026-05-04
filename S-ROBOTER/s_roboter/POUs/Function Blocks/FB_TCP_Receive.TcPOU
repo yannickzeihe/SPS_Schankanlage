@@ -7,43 +7,17 @@ VAR_INPUT
 END_VAR
 VAR_OUTPUT
 	sOutput : STRING;
-
-	
+	bError  : BOOL;
 END_VAR
 VAR
-	bBusy     : BOOL;
-    bError    : BOOL;
-    nErrId    : UDINT;
-	
-	BOOT_UP : BOOL := TRUE;
-    
-	sRemoteHost : T_IPv4Addr := '';
-    nRemotePort : UDINT;
-    nRecBytes   : UDINT;
-	
-	//fbCreate : FB_SocketUdpCreate;
-	fbClose : FB_SocketClose;
+	bBusy         : BOOL;
+	nErrId        : UDINT;
+	nRecBytes     : UDINT;
 	fbReceiveFrom : FB_SocketReceive;
-	fbAccept : FB_SocketAccept;
-	fbListen : FB_SocketListen;
-	
-	hLocal    : T_HSOCKET;
 END_VAR
 ]]></Declaration>
     <Implementation>
       <ST><![CDATA[IF hSocket.handle <> 0 THEN
-//	fbReceiveFrom(sSrvNetId := '',
-//				  hSocket := hSocket,
-//				  cbLen := TCPADS_MAXUDP_BUFFSIZE,
-//				  pDest := ADR(sOutput),
-//				  bExecute  := NOT fbReceiveFrom.bBusy,
-//				  tTimeout := T#5S,
-//				  bBusy => bBusy,
-//				  bError => bError,
-//				  nErrId => nErrId,
-//				  sRemoteHost => sRemoteHost,
-//				  nRemotePort => nRemotePort,
-//				  nRecBytes => nRecBytes);
 	fbReceiveFrom(
 		sSrvNetId:= '', 
 		hSocket:= hSocket, 

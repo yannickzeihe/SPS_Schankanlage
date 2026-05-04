@@ -46,7 +46,7 @@ END_IF
 
 IF bOrderGO THEN
 	// Bestellung und genug Platz auf der Entnahme
-	IF nEntnahmePlatz > nOrderSum THEN
+	IF nEntnahmePlatz >= nOrderSum THEN
 		nOrderSize := nOrderSUM;
 		nOrderCounter := 0;
 		

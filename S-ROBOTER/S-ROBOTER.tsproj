@@ -128,7 +128,7 @@
 		</System>
 		<Plc>
 			<Project GUID="{9AC6341B-684F-47D0-B4EA-77AE0075131E}" Name="s_roboter" PrjFilePath="s_roboter\s_roboter.plcproj" TmcFilePath="s_roboter\s_roboter.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcPath="s_roboter\s_roboter.tmc" TmcHash="{7B241FDD-343D-83A4-82B6-3D1A9CEF65D9}">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcPath="s_roboter\s_roboter.tmc" TmcHash="{446A42A6-6C31-1339-8174-78FF9CCE81D4}">
 					<Name>s_roboter Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Vars VarGrpType="1" ContextId="1" AreaNo="16">

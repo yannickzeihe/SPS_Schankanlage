@@ -1273,7 +1273,7 @@
 </script>
 </div>
 
-<div id="Reinigung_Region" data-tchmi-type="TcHmi.Controls.System.TcHmiRegion" data-tchmi-height="944" data-tchmi-height-unit="px" data-tchmi-top="105" data-tchmi-top-unit="px" data-tchmi-width="1106" data-tchmi-width-unit="px"  data-tchmi-left="786" data-tchmi-left-unit="px" data-tchmi-right-unit="px">
+<div id="Reinigung_Region" data-tchmi-type="TcHmi.Controls.System.TcHmiRegion" data-tchmi-height="944" data-tchmi-height-unit="px" data-tchmi-top="115" data-tchmi-top-unit="px" data-tchmi-width="1106" data-tchmi-width-unit="px"  data-tchmi-left="774" data-tchmi-left-unit="px" data-tchmi-right-unit="px">
 
 
 

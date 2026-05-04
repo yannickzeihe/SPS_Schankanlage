@@ -119,11 +119,12 @@ fbUdpReceiveSchankanlage(sIPAddress := sIPAddressSchankanlage,
 
 // TCP receive Roboter (IRB-120)
 fbTcpConnectRoboter(
-	sIPAddress:= sIPAddressRoboter, 
-	nPort:= nPortRoboter, 
-	bExecute:= (hSocketRoboter.handle = 0), 
-	hSocket=> hSocketRoboter, 
-	bBusy=> );
+	sIPAddress:= sIPAddressRoboter,
+	nPort:=      nPortRoboter,
+	bExecute:=   (hSocketRoboter.handle = 0),
+	bReset:=     fbTcpReceiveRoboter.bError,
+	hSocket=>    hSocketRoboter,
+	bBusy=>      );
 	
 fbTcpReceiveRoboter(hSocket:= hSocketRoboter, sOutput=> sDataRoboterReceive);
 
@@ -275,6 +276,11 @@ END_IF
 //   Sonderfälle: eS50_Error, eS70_Hold, eDISPLAY, eZapfvorgang_DEMO
 //   Reinigung:   eFakeGlasHolen → eFakeZapfhanAnfaren → eFakeEntnahme
 // ============================================================
+
+// Verfügbarkeit der Ausgabebereiche direkt aus Slot-Belegung ableiten
+bEntnahmeOben  := (Entnahme[0]=0) OR (Entnahme[1]=0) OR (Entnahme[2]=0) OR (Entnahme[3]=0);
+bEntnahmeUnten := (Entnahme[4]=0) OR (Entnahme[5]=0) OR (Entnahme[6]=0) OR (Entnahme[7]=0);
+
 CASE eState OF
 	// INIT
 	eS00_Init :	
@@ -332,7 +338,7 @@ CASE eState OF
 			END_IF
 		END_FOR
 
-		IF (bToggleSchankanlage AND  sMessageTypeSchankanlage = 't' AND nEntnahmeplatz > (nOrderSize-nOrderCounter)) THEN 
+		IF (bToggleSchankanlage AND  sMessageTypeSchankanlage = 't' AND nEntnahmeplatz >= (nOrderSize-nOrderCounter)) THEN
 			nGetraenkTasteSchankanlageHold := nGetraenkTasteSchankanlage;
 			nGetraenkSpalteSchankanlageHold := nGetraenkSpalteSchankanlage;
 			nGlasSchankanlageHold := nGlasSchankanlage;

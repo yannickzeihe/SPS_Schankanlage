@@ -30,17 +30,6 @@ IF bTermSend THEN
 END_IF
 
 IF hSocket.handle <> 0 THEN
-//	fbSendTo(sSrvNetId := '',
-//    		 hSocket := hSocket,
-//    		 sRemoteHost := sIPAddress,
-//    		 nRemotePort := nPort,
-//    		 cbLen := cbLen,
-//    		 pSrc := ADR(sInput),
-//    		 bExecute := NOT fbSendTo.bBusy,
-//    		 tTimeout := T#5S,
-//			 bBusy => bBusy,
-//    		 bError => bError,
-//    		 nErrId => nErrId);	
 	fbSendTo(
 		sSrvNetId:= '', 
 		hSocket := hSocket,

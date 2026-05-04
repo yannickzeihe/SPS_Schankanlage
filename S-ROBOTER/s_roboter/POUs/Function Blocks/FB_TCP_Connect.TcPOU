@@ -4,8 +4,9 @@
     <Declaration><![CDATA[FUNCTION_BLOCK FB_TCP_Connect
 VAR_INPUT
 	sIPAddress : T_IPv4Addr;
-	nPort : UDINT;
-	bExecute : BOOL;
+	nPort      : UDINT;
+	bExecute   : BOOL;
+	bReset     : BOOL;
 END_VAR
 VAR_OUTPUT
 
@@ -14,28 +15,22 @@ VAR_OUTPUT
 	
 END_VAR
 VAR
-	
-    bError    : BOOL;
-    nErrId    : UDINT;
-	
-	BOOT_UP : BOOL := TRUE;
-    
-	sRemoteHost : T_IPv4Addr := '';
-    nRemotePort : UDINT;
-    nRecBytes   : UDINT;
-	
-	fbClose : FB_SocketClose;
+	bError       : BOOL;
+	nErrId       : UDINT;
+	BOOT_UP      : BOOL := TRUE;
+	fbClose      : FB_SocketClose;
 	fbCloseLocal : FB_SocketClose;
-	fbReceiveFrom : FB_SocketReceive;
-	fbAccept : FB_SocketAccept;
-	fbListen : FB_SocketListen;
-	
-	hLocal    : T_HSOCKET;
-	ELS: INT;
+	fbAccept     : FB_SocketAccept;
+	fbListen     : FB_SocketListen;
+	hLocal       : T_HSOCKET;
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[IF BOOT_UP THEN
+      <ST><![CDATA[IF bReset AND NOT BOOT_UP THEN
+	BOOT_UP := TRUE;
+END_IF
+
+IF BOOT_UP THEN
 	fbClose(sSrvNetId := '',
 			hSocket := hSocket,
 			bExecute := TRUE,
